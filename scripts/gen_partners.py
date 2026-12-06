@@ -34,7 +34,7 @@ URL = "https://wearekitfinder.com/partners"
 
 PARTNERS = [
     {"slug": "massilia", "name": "Massilia Shirt Club", "url": "https://massiliashirtclub.fr", "desc": "Authentic Olympique de Marseille shirts, from the 2000s to today. New drops every Sunday."},
-    {"slug": "thosedays", "name": "Those Days", "url": "https://thosedays.com", "desc": "Marketplace for pre-loved football shirts from 100+ sellers."},
+    {"slug": "thosedays", "name": "Those Days", "url": "https://thosedays.com/?ref=kitfinder", "desc": "Marketplace for pre-loved football shirts from 100+ sellers."},
     {"slug": "kitcomps", "name": "KitComps", "url": "https://kitcomps.com", "desc": "Recorded sold prices for football shirts. Check what a shirt is really worth."},
 ]
 
@@ -47,7 +47,7 @@ e = html.escape
 def card(p):
     logo = (f'<img class="kf-pt-logo" src="{e(p["logo"])}" alt="{e(p["name"])}" loading="lazy">'
             if p.get("logo") else f'<span class="kf-pt-mark">{e(p["name"])}</span>')
-    host = p["url"].split("//", 1)[-1].rstrip("/")
+    host = p["url"].split("//", 1)[-1].split("?", 1)[0].rstrip("/")
     return "\n".join([
         '    <article class="kf-pt-card">',
         f'      <a class="kf-pt-head" href="{e(p["url"])}" target="_blank" rel="noopener">{logo}</a>',
@@ -130,6 +130,7 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write(page())
+    gen_footer.process(OUT, home=False)  # el pie comun, igual que en el resto de paginas
     print(f"partners/index.html: {len(PARTNERS)} socios.")
 
 

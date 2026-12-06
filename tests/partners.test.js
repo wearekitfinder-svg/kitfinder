@@ -13,7 +13,7 @@ const ROOT = path.join(__dirname, '..');
 const SPA_ROUTES = new Set(['/why', '/long-sleeve-kits']); // functions/*.js -> index.html
 const PARTNERS = [
   ['massilia', 'Massilia Shirt Club', 'https://massiliashirtclub.fr'],
-  ['thosedays', 'Those Days', 'https://thosedays.com'],
+  ['thosedays', 'Those Days', 'https://thosedays.com/?ref=kitfinder'],
   ['kitcomps', 'KitComps', 'https://kitcomps.com'],
 ];
 
@@ -21,6 +21,7 @@ function fileFor(urlPath) {
   if (urlPath === '/' || SPA_ROUTES.has(urlPath)) return path.join(ROOT, 'index.html');
   return path.join(ROOT, ...urlPath.split('/').filter(Boolean), 'index.html');
 }
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
 
 const sitemap = read('sitemap.xml');
@@ -56,10 +57,9 @@ test('the Partners link sits in the Help column, after Contact', () => {
   assert.match(html, /data-i18n="footer_help">Help<\/h3>\s*<ul>.*data-i18n="footer_contact">Contact<\/a><\/li><li><a href="\/partners" data-i18n="footer_partners">Partners<\/a><\/li><\/ul>/);
 });
 
-test('the main menu (desktop and mobile) links to /partners', () => {
-  const html = read('index.html');
-  assert.ok(html.includes('<a class="nav-link nav-link-xl" href="/partners" data-i18n="footer_partners">Partners</a>'), 'desktop nav');
-  assert.ok(html.includes('<a class="mob-direct-link" href="/partners" data-i18n="footer_partners">Partners</a>'), 'mobile nav');
+test('the partners link is only in the footer, not in the main menu', () => {
+  const html = read('index.html').replace(/<!-- kf-footer:start -->[\s\S]*?<!-- kf-footer:end -->/g, '');
+  assert.ok(!html.includes('href="/partners"'), 'index.html links to /partners outside the footer');
 });
 
 test('the partners page has one card per partner, with a followed link in a new tab', () => {
@@ -70,7 +70,7 @@ test('the partners page has one card per partner, with a followed link in a new 
   for (const [slug, name, url] of PARTNERS) {
     assert.ok(partnersHtml.includes(name), `${name} missing`);
     assert.ok(partnersHtml.includes(`data-i18n="partner_${slug}_desc"`), `${slug}: no i18n key`);
-    const links = [...partnersHtml.matchAll(new RegExp(`<a [^>]*href="${url.replace(/[.]/g, '\.')}"[^>]*>`, 'g'))].map(m => m[0]);
+    const links = [...partnersHtml.matchAll(new RegExp(`<a [^>]*href="${esc(url)}"[^>]*>`, 'g'))].map(m => m[0]);
     assert.ok(links.length >= 1, `${name}: no link to ${url}`);
     for (const a of links) {
       assert.ok(a.includes('target="_blank"'), `${name}: not in a new tab`);
@@ -82,7 +82,7 @@ test('the partners page has one card per partner, with a followed link in a new 
 test('partners come from a data array in gen_partners.py (one line each), not hand-written HTML', () => {
   const gen = read('scripts', 'gen_partners.py');
   for (const [slug, name, url] of PARTNERS) {
-    assert.match(gen, new RegExp(`^ +\{"slug": "${slug}", "name": "${name}", "url": "${url.replace(/[.]/g, '\.')}", "desc": "[^"]+"\},$`, 'm'));
+    assert.match(gen, new RegExp(`^ +\{"slug": "${slug}", "name": "${name}", "url": "${esc(url)}", "desc": "[^"]+"\},$`, 'm'));
   }
   assert.ok(!read('scripts', 'gen_footer.py').includes('thosedays'), 'gen_footer.py still has the Those Days link');
 });
