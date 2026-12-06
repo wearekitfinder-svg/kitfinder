@@ -145,7 +145,7 @@
 <link rel="icon" type="image/x-icon" href="images/favicon.ico">
 <link rel="icon" type="image/png" href="images/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="styles.css?v=191">
+<link rel="stylesheet" href="styles.css?v=192">
 <link rel="stylesheet" href="auth.css?v=185">
 <link rel="stylesheet" href="/footer.css?v=3" id="kf-footer-css">
 <script src="/footer.js?v=1" defer id="kf-footer-js"></script>
@@ -417,6 +417,7 @@
       <a class="nav-link" href="#" onclick="searchLongSleeve();event.preventDefault();var l=document.getElementById('navLinks');if(l)l.classList.remove('open');var b=document.getElementById('navMobileToggle');if(b)b.classList.remove('open');" data-i18n="nav_world_cup">Long Sleeve Kits</a>
       <a class="nav-link" href="#" onclick="showInfo('why',event);var l=document.getElementById('navLinks');if(l)l.classList.remove('open');var b=document.getElementById('navMobileToggle');if(b)b.classList.remove('open');" data-i18n="nav_why_kf">Why Kit Finder?</a>
       <a class="nav-link" href="#" onclick="navBlog(event)" data-i18n="nav_blog">La Grada</a>
+      <a class="nav-link nav-link-xl" href="/partners" data-i18n="footer_partners">Partners</a>
     </div>
     <div class="nav-right">
       <!-- GLOBO: idioma + divisa (solo una sección abierta a la vez) -->
@@ -508,6 +509,9 @@
         </div>
         <div class="mob-section">
           <a class="mob-direct-link" href="/shirt-checker" data-i18n="menu_advanced_search">Advanced Search</a>
+        </div>
+        <div class="mob-section">
+          <a class="mob-direct-link" href="/partners" data-i18n="footer_partners">Partners</a>
         </div>
         <div class="mob-section">
           <a class="mob-direct-link" href="#" onclick="navBlog(event);toggleMobileNav()" data-i18n="menu_blog">La Grada</a>
@@ -713,7 +717,7 @@
     </div>
     <div>
       <h3 data-i18n="footer_help">Help</h3>
-      <ul><li><a href="/about" onclick="showInfo('about',event)" data-i18n="footer_about">About</a></li><li><a href="/why" data-i18n="menu_why_kf">Why Kit Finder?</a></li><li><a href="/contact" onclick="showInfo('contact',event)" data-i18n="footer_contact">Contact</a></li><li><a href="https://thosedays.com/?ref=kitfinder" target="_blank" rel="sponsored noopener noreferrer" data-i18n="footer_partner_td">Partner: Those Days</a></li></ul>
+      <ul><li><a href="/about" onclick="showInfo('about',event)" data-i18n="footer_about">About</a></li><li><a href="/why" data-i18n="menu_why_kf">Why Kit Finder?</a></li><li><a href="/contact" onclick="showInfo('contact',event)" data-i18n="footer_contact">Contact</a></li><li><a href="/partners" data-i18n="footer_partners">Partners</a></li></ul>
     </div>
     <div>
       <h3 data-i18n="footer_legal">Legal</h3>
@@ -1053,7 +1057,7 @@
     </div>
     <div>
       <h3 data-i18n="footer_help">Help</h3>
-      <ul><li><a href="/about" onclick="showInfo('about',event)" data-i18n="footer_about">About</a></li><li><a href="/why" data-i18n="menu_why_kf">Why Kit Finder?</a></li><li><a href="/contact" onclick="showInfo('contact',event)" data-i18n="footer_contact">Contact</a></li><li><a href="https://thosedays.com/?ref=kitfinder" target="_blank" rel="sponsored noopener noreferrer" data-i18n="footer_partner_td">Partner: Those Days</a></li></ul>
+      <ul><li><a href="/about" onclick="showInfo('about',event)" data-i18n="footer_about">About</a></li><li><a href="/why" data-i18n="menu_why_kf">Why Kit Finder?</a></li><li><a href="/contact" onclick="showInfo('contact',event)" data-i18n="footer_contact">Contact</a></li><li><a href="/partners" data-i18n="footer_partners">Partners</a></li></ul>
     </div>
     <div>
       <h3 data-i18n="footer_legal">Legal</h3>
@@ -1102,7 +1106,7 @@
 
 <script src="info.js?v=162" defer></script>
 <script>(function(){try{if(window.matchMedia&&matchMedia("(max-width:520px)").matches){var i=document.getElementById("landingSearch");if(i){i.placeholder="Team, player, brand…";i.setAttribute("data-i18n-attr","placeholder:search_placeholder_short");}}}catch(e){}})();</script>
-<script src="i18n.js?v=19"></script>
+<script src="i18n.js?v=20"></script>
 <script src="auth.js?v=199"></script>
 <!-- INFO PAGE (about / privacy / terms) -->
 <div id="info-page">

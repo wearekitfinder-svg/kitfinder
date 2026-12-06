@@ -639,3 +639,6 @@ body.kf-drawer-open,html.kf-drawer-open{overflow:hidden!important;height:100%!im
   .kf-noresults-img{max-width:46%;max-height:38vh}
   .kf-noresults-title{font-size:1.15rem}
 }
+
+/* Enlace "Partners" de la barra superior: solo en pantallas anchas (por debajo no cabe; esta en el pie y en el menu movil) */
+.nav-link.nav-link-xl{display:none}@media(min-width:1440px){.nav-link.nav-link-xl{display:flex}}
