@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Pie de pagina comun en todas las paginas publicas de la web.
 
-Pone el mismo pie (4 columnas: Follow us + newsletter, Explore, Help (con el enlace de partner a Those Days), Legal, y
+Pone el mismo pie (4 columnas: Follow us + newsletter, Explore, Help (con el enlace a /partners, la pagina de socios), Legal, y
 una barra con el copyright y el aviso de afiliados) en:
   index.html (sus 2 pies: portada y resultados), blog/, teams/, clubs/,
-  national/, leagues/ y shirt-checker/.
+  national/, leagues/, shirt-checker/ y partners/.
 Estilos en /footer.css y newsletter en /footer.js (misma lista que La Grada);
 «Cookie settings» llama a window.kfCookieSettings de /analytics.js.
 
@@ -25,8 +25,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOOTER_CSS_V = "3"
 FOOTER_JS_V = "1"
 ANALYTICS_V = "3"
-I18N_V = "18"
-DIRS = ["blog", "teams", "clubs", "national", "leagues", "shirt-checker"]
+I18N_V = "20"
+DIRS = ["blog", "teams", "clubs", "national", "leagues", "shirt-checker", "partners"]
 
 ICONS = {
     "instagram": ('https://www.instagram.com/wearekitfinder/', 'Kit Finder on Instagram',
@@ -53,16 +53,6 @@ def link(href, key, text, info=None):
     (showInfo, dentro de la misma pagina); en el resto, su URL."""
     onclick = f' onclick="showInfo(\'{info}\',event)"' if info else ""
     return f'<li><a href="{href}"{onclick} data-i18n="{key}">{text}</a></li>'
-
-
-# Enlace de partner (acuerdo con Those Days del 24/11/2026: ellos ponen "Featured on Kit Finder" en su pie
-# y nosotros enlazamos su tienda). Es un enlace de partner con comision -> rel="sponsored" (pauta de Google).
-PARTNER_URL = "https://thosedays.com/?ref=kitfinder"
-
-
-def partner_link():
-    return (f'<li><a href="{PARTNER_URL}" target="_blank" rel="sponsored noopener noreferrer" '
-            'data-i18n="footer_partner_td">Partner: Those Days</a></li>')
 
 
 def footer_html(home):
@@ -95,7 +85,8 @@ def footer_html(home):
         '    <div>',
         '      <h3 data-i18n="footer_help">Help</h3>',
         '      <ul>' + link("/about", "footer_about", "About", info("about")) + link("/why", "menu_why_kf", "Why Kit Finder?")
-        + link("/contact", "footer_contact", "Contact", info("contact")) + partner_link() + '</ul>',
+        + link("/contact", "footer_contact", "Contact", info("contact"))
+        + link("/partners", "footer_partners", "Partners") + '</ul>',
         '    </div>',
         '    <div>',
         '      <h3 data-i18n="footer_legal">Legal</h3>',

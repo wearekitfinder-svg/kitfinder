@@ -22,6 +22,7 @@ def prioridad(ruta):
     if ruta.startswith(("/clubs/", "/national/", "/leagues/")): return ("weekly", "0.8")
     if ruta.startswith("/blog"): return ("weekly", "0.7")
     if ruta == "/why": return ("monthly", "0.5")
+    if ruta == "/partners": return ("monthly", "0.5")  # pagina de socios (partners/index.html)
     return ("weekly", "0.7")
 
 def descubrir_carpetas(repo="."):
