@@ -79,11 +79,13 @@ test('the partners page has one card per partner, with a followed link in a new 
   }
 });
 
-test('partners come from a data array in gen_partners.py (one line each), not hand-written HTML', () => {
-  const gen = read('scripts', 'gen_partners.py');
+test('partners come from one data array (partners-data.js, one line each), shared with app.js', () => {
+  const data = read('partners-data.js');
   for (const [slug, name, url] of PARTNERS) {
-    assert.match(gen, new RegExp(`^ +\{"slug": "${slug}", "name": "${name}", "url": "${esc(url)}", "desc": "[^"]+"\},$`, 'm'));
+    assert.match(data, new RegExp(`^ +\{"slug": "${slug}", "name": "${name}", .*"page": true, .*"url": "${esc(url)}", "desc": "[^"]+".*\},?$`, 'm'));
   }
+  assert.ok(read('scripts', 'gen_partners.py').includes('partners-data.js'), 'gen_partners.py does not read partners-data.js');
+  assert.ok(!/soccer archive/i.test(partnersHtml), 'The Soccer Archive is on /partners/');
   assert.ok(!read('scripts', 'gen_footer.py').includes('thosedays'), 'gen_footer.py still has the Those Days link');
 });
 

@@ -33,22 +33,47 @@ test('empty or invalid URLs pass through', () => {
   assert.strictEqual(affiliateUrl('not a url'), 'not a url');
 });
 
-test('default order: partner stores (Football Finery, Classic, Kit Plug, The Soccer Archive, any eBay seller) first and alternating, then the rest mixed by store', () => {
+// interleaveByStore (app.js) con la lista de socios real de /partners-data.js.
+const dataSrc = fs.readFileSync(path.join(__dirname, '..', 'partners-data.js'), 'utf8');
+function loadInterleave() {
   const k = src.indexOf('const PARTNER_STORES=');
   assert.ok(k >= 0, 'PARTNER_STORES not found');
   const e = src.indexOf('function applyFilters', k);
-  const interleave = new Function(src.slice(k, e) + '; return interleaveByStore;')();
-  const mk = (store, n, url) => ({ store, n, url: url || 'https://www.example.com/p/' + n });
+  return new Function('window', dataSrc + '\nwindow.KF_PARTNERS = KF_PARTNERS;\n' + src.slice(k, e) + '; return interleaveByStore;')({}); // trusted: our own files
+}
+const mk = (store, n, url) => ({ store, n, url: url || 'https://www.example.com/p/' + n });
+const names = out => out.map(x => x.store + x.n);
+
+test('PARTNER_STORES comes from partners-data.js: Massilia in, The Soccer Archive out', () => {
+  const k = src.indexOf('const PARTNER_STORES=');
+  const stores = new Function('window', dataSrc + '\nwindow.KF_PARTNERS = KF_PARTNERS;\n' + src.slice(k, src.indexOf(';', k) + 1) + 'return PARTNER_STORES;')({});
+  assert.deepStrictEqual([...stores].sort(), ['classic football shirts', 'football finery', 'kit plug', 'massilia shirt club', 'those days']);
+  assert.ok(!/soccer archive/i.test(dataSrc), 'The Soccer Archive is still in partners-data.js');
+});
+
+test('default order: partner stores (Football Finery, Classic, Kit Plug, Massilia, any eBay seller) first and alternating, then the rest mixed by store', () => {
+  const interleave = loadInterleave();
   const cfs = n => mk('Classic Football Shirts', n), ff = n => mk('Football Finery', n);
   const eb = (seller, n) => mk(seller, n, 'https://www.ebay.co.uk/itm/' + n);
-  const out = interleave([cfs(1), cfs(2), cfs(3), mk('Store A', 1), ff(1), mk('Store B', 1), eb('Seller X', 1), eb('Seller Y', 2), mk('Kit Plug', 1), mk('The Soccer Archive', 1), mk('Store A', 2)]);
-  assert.deepStrictEqual(out.map(x => x.store + x.n), [
-    'Classic Football Shirts1', 'Football Finery1', 'Seller X1', 'Kit Plug1', 'The Soccer Archive1',
-    'Classic Football Shirts2', 'Seller Y2', 'Classic Football Shirts3', 'Store A1', 'Store B1', 'Store A2']);
+  const out = interleave([cfs(1), cfs(2), cfs(3), mk('Store A', 1), ff(1), mk('Store B', 1), eb('Seller X', 1), eb('Seller Y', 2), mk('Kit Plug', 1), mk('The Soccer Archive', 1), mk('Massilia Shirt Club', 1), mk('Store A', 2)]);
+  assert.deepStrictEqual(names(out), [
+    'Classic Football Shirts1', 'Football Finery1', 'Seller X1', 'Kit Plug1', 'Massilia Shirt Club1',
+    'Classic Football Shirts2', 'Seller Y2', 'Classic Football Shirts3', 'Store A1', 'Store B1', 'The Soccer Archive1', 'Store A2']);
+});
+
+test('Marseille searches: Massilia first, then the normal partner rotation, then the rest', () => {
+  const interleave = loadInterleave();
+  const list = () => [mk('Store A', 1), mk('Classic Football Shirts', 1), mk('Massilia Shirt Club', 1), mk('Those Days', 1), mk('Massilia Shirt Club', 2), mk('Classic Football Shirts', 2)];
+  const first = ['Massilia Shirt Club1', 'Massilia Shirt Club2', 'Classic Football Shirts1', 'Those Days1', 'Classic Football Shirts2', 'Store A1'];
+  for (const q of ['marseille', 'marsella', 'om', 'om 1993', 'olympique marseille', 'olympique de marseille', 'marseille 2005 away'])
+    assert.deepStrictEqual(names(interleave(list(), q)), first, q);
+  const normal = ['Classic Football Shirts1', 'Massilia Shirt Club1', 'Those Days1', 'Classic Football Shirts2', 'Massilia Shirt Club2', 'Store A1'];
+  for (const q of ['arsenal', '', undefined, 'roma', 'tomas brolin', 'lyon'])
+    assert.deepStrictEqual(names(interleave(list(), q)), normal, String(q));
 });
 
 test('the partner order runs for the default sort ("relevant"), not only for an empty sort value', () => {
-  assert.ok(src.includes('if(!u||"relevant"===u){v=interleaveByStore(v);}'));
+  assert.ok(src.includes('if(!u||"relevant"===u){v=interleaveByStore(v,e);}'));
   assert.ok(/<option value="relevant"/.test(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8')));
 });
 
@@ -60,10 +85,13 @@ test('Those Days: links get ref=kitfinder once, other params kept', () => {
 });
 
 test('Those Days is a partner store: it joins the partner rotation at the top', () => {
-  const k = src.indexOf('const PARTNER_STORES=');
-  const e = src.indexOf('function applyFilters', k);
-  const interleave = new Function(src.slice(k, e) + '; return interleaveByStore;')();
-  const mk = (store, n) => ({ store, n, url: 'https://www.example.com/p/' + n });
+  const interleave = loadInterleave();
   const out = interleave([mk('Store A', 1), mk('Those Days', 1), mk('Classic Football Shirts', 1), mk('Those Days', 2), mk('Store B', 1)]);
-  assert.deepStrictEqual(out.map(x => x.store + x.n), ['Those Days1', 'Classic Football Shirts1', 'Those Days2', 'Store A1', 'Store B1']);
+  assert.deepStrictEqual(names(out), ['Those Days1', 'Classic Football Shirts1', 'Those Days2', 'Store A1', 'Store B1']);
+});
+
+test('index.html loads partners-data.js before app.js', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const d = html.search(/<script src="partners-data\.js\?v=\d+" defer><\/script>/), a = html.search(/<script src="app\.js\?v=\d+" defer><\/script>/);
+  assert.ok(d >= 0 && a > d, 'partners-data.js must be loaded (defer) right before app.js');
 });
