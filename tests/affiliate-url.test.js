@@ -61,13 +61,13 @@ test('default order: partner stores (Football Finery, Classic, Kit Plug, Massili
     'Classic Football Shirts2', 'Seller Y2', 'Classic Football Shirts3', 'Store A1', 'Store B1', 'The Soccer Archive1', 'Store A2']);
 });
 
-test('Marseille searches: Massilia first, then the normal partner rotation, then the rest', () => {
+test('Marseille searches: Massilia leads each round of the partner rotation, alternating (never a block)', () => {
   const interleave = loadInterleave();
-  const list = () => [mk('Store A', 1), mk('Classic Football Shirts', 1), mk('Massilia Shirt Club', 1), mk('Those Days', 1), mk('Massilia Shirt Club', 2), mk('Classic Football Shirts', 2)];
-  const first = ['Massilia Shirt Club1', 'Massilia Shirt Club2', 'Classic Football Shirts1', 'Those Days1', 'Classic Football Shirts2', 'Store A1'];
+  const list = () => [mk('Store A', 1), mk('Classic Football Shirts', 1), mk('Those Days', 1), mk('Massilia Shirt Club', 1), mk('Massilia Shirt Club', 2), mk('Classic Football Shirts', 2), mk('Those Days', 2), mk('Massilia Shirt Club', 3)];
+  const marseille = ['Massilia Shirt Club1', 'Classic Football Shirts1', 'Those Days1', 'Massilia Shirt Club2', 'Classic Football Shirts2', 'Those Days2', 'Massilia Shirt Club3', 'Store A1'];
   for (const q of ['marseille', 'marsella', 'om', 'om 1993', 'olympique marseille', 'olympique de marseille', 'marseille 2005 away'])
-    assert.deepStrictEqual(names(interleave(list(), q)), first, q);
-  const normal = ['Classic Football Shirts1', 'Massilia Shirt Club1', 'Those Days1', 'Classic Football Shirts2', 'Massilia Shirt Club2', 'Store A1'];
+    assert.deepStrictEqual(names(interleave(list(), q)), marseille, q);
+  const normal = ['Classic Football Shirts1', 'Those Days1', 'Massilia Shirt Club1', 'Classic Football Shirts2', 'Those Days2', 'Massilia Shirt Club2', 'Massilia Shirt Club3', 'Store A1'];
   for (const q of ['arsenal', '', undefined, 'roma', 'tomas brolin', 'lyon'])
     assert.deepStrictEqual(names(interleave(list(), q)), normal, String(q));
 });

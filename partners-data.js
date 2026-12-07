@@ -6,7 +6,8 @@
    - scripts/gen_partners.py: los que tienen "page": true salen en /partners/
      (con "url" y "desc"; la frase se traduce con la clave i18n partner_<slug>_desc).
    - "first_for" (caso especial, opcional): si la busqueda contiene alguna de estas palabras,
-     las camisetas de esa tienda salen las primeras, por delante del resto de socios.
+     esa tienda abre cada vuelta de la rotacion de socios (ella, otra socia, otra..., ella...),
+     alternada con las demas, nunca en bloque.
      Para desactivarlo basta con borrar el campo.
    El contenido entre los corchetes es JSON (lo lee Python): comillas dobles y sin coma final.
    Al cambiar este fichero: subir ?v= en index.html y pasar python scripts/gen_partners.py. */
