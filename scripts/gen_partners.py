@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Pagina /partners/ (socios de Kit Finder: intercambios de enlaces acordados).
 
-Los socios viven en la lista PARTNERS de abajo: para anadir uno basta con
-anadir UNA linea y volver a pasar este script (el pie comun lo pone el mismo script con
-scripts/gen_footer.py; gen_sitemap.py ya incluye /partners).
+Los socios viven en /partners-data.js (KF_PARTNERS), la MISMA lista que usa app.js
+para las tiendas socias de «Más relevantes». Aqui salen los que tienen "page": true.
+Para anadir uno basta con anadir UNA linea alli y volver a pasar este script (el pie
+comun lo pone el mismo script con scripts/gen_footer.py; gen_sitemap.py ya incluye /partners).
 
-Cada socio:
+Campos que usa esta pagina:
   slug  -> id corto; la frase se traduce con la clave i18n "partner_<slug>_desc"
            (i18n.js + lang/*.js). Si la clave no existe aun, se ve la frase en
-           ingles de aqui, en todos los idiomas: nada se queda a medias.
+           ingles del fichero de datos, en todos los idiomas: nada se queda a medias.
   name  -> nombre tal cual (no se traduce)
   url   -> su web. Enlace normal, SIN nofollow/sponsored (intercambio acordado)
   desc  -> una frase en ingles
@@ -32,11 +33,18 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(REPO, "partners", "index.html")
 URL = "https://wearekitfinder.com/partners"
 
-PARTNERS = [
-    {"slug": "massilia", "name": "Massilia Shirt Club", "url": "https://massiliashirtclub.fr", "desc": "Authentic Olympique de Marseille shirts, from the 2000s to today. New drops every Sunday."},
-    {"slug": "thosedays", "name": "Those Days", "url": "https://thosedays.com/?ref=kitfinder", "desc": "Marketplace for pre-loved football shirts from 100+ sellers."},
-    {"slug": "kitcomps", "name": "KitComps", "url": "https://kitcomps.com", "desc": "Recorded sold prices for football shirts. Check what a shirt is really worth."},
-]
+DATA = os.path.join(REPO, "partners-data.js")
+
+
+def load_partners():
+    """La lista entre los corchetes de "var KF_PARTNERS = [...];" es JSON."""
+    src = open(DATA, encoding="utf-8").read()
+    start = src.index("[", src.index("var KF_PARTNERS"))
+    end = src.index("];", start) + 1
+    return json.loads(src[start:end])
+
+
+PARTNERS = [p for p in load_partners() if p.get("page")]
 
 TITLE = "Partners | Kit Finder"
 DESC = "Football shirt sites Kit Finder works with and recommends: " + ", ".join(p["name"] for p in PARTNERS) + "."
