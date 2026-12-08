@@ -315,9 +315,9 @@ var AF_MATCH={
   ebay:['ebay'],
   kitplug:['kitplug'],
   cfs:['classicfootballshirts'],
-  tsa:['soccerarchive'],
   ffinery:['footballfinery'],
-  thosedays:['thosedays']
+  thosedays:['thosedays'],
+  massilia:['massiliashirtclub']
 };
 var SNAP=null; // clics de 30 días por tienda (snapshot rolling30d), por clave de AF_MATCH
 function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
