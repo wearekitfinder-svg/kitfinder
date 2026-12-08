@@ -787,9 +787,16 @@ function renderResults(data) {
   box.classList.add('sc-results-grid');
   box.innerHTML = sorted.map(function (p) {
     const size = scDisplaySizes(p).join(' · ');
+    // Several photos per shirt, same carousel as the /search cards (card-carousel.js):
+    // the Worker sends `images` (all photos, main one first) when there is more than one.
+    const imgs = (Array.isArray(p.images) && p.images.length > 1) ? p.images : (p.image ? [p.image] : []);
+    const multi = imgs.length > 1;
     return '<div class="card">' +
       '<div class="card-img-wrap" style="background:#f4f5f7;position:relative;">' +
-        '<img src="' + escHtml(p.image || '') + '" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:var(--radius-sm);" loading="lazy" onerror="this.onerror=null;this.src=\'/images/placeholder.png\';this.style.width=\'60%\';this.style.height=\'60%\';this.style.margin=\'auto\';"/>' +
+        '<div class="card-carousel"' + (multi ? " data-imgs='" + escHtml(JSON.stringify(imgs)).replace(/'/g, '&#39;') + "' data-img-idx=\"0\"" : '') + '>' +
+        '<img src="' + escHtml(imgs[0] || '') + '" alt="" class="card-carousel-img" style="width:100%;height:100%;object-fit:contain;border-radius:var(--radius-sm);" loading="lazy" onerror="this.onerror=null;this.src=\'/images/placeholder.png\';this.style.width=\'60%\';this.style.height=\'60%\';this.style.margin=\'auto\';"/>' +
+        (multi ? '<button class="card-arr card-arr-l" onclick="cardImgNav(event,this,-1)" aria-label="' + escHtml(scT('aria_prev', 'Previous')) + '">‹</button><button class="card-arr card-arr-r" onclick="cardImgNav(event,this,1)" aria-label="' + escHtml(scT('aria_next', 'Next')) + '">›</button>' : '') +
+        '</div>' +
         '<span class="badge-store" style="background:var(--green);color:#fff;">' + escHtml(p.store) + '</span>' +
         '<button class="card-fav-btn' + (isFavourited(p.id) ? ' active' : '') + '" data-fav-id="' + escHtml(p.id) + '" onclick="toggleFavourite(event,this)" aria-label="' + escHtml(scT('js_save_to_favourites', 'Save to favourites')) + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>' +
       '</div>' +
