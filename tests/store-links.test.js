@@ -11,11 +11,13 @@ const path = require('node:path');
 const sc = fs.readFileSync(path.join(__dirname, '..', 'shirt-checker.js'), 'utf8');
 const m = sc.match(/function scStoreUrl\([\s\S]*?\r?\n}\r?\n/);
 assert.ok(m, 'scStoreUrl not found in shirt-checker.js');
-const scStoreUrl = new Function(m[0] + '\nreturn scStoreUrl;')(); // trusted: our own file
+const rh = sc.match(/const SC_RETRO_HOST = .*\r?\n/);
+assert.ok(rh, 'SC_RETRO_HOST not found in shirt-checker.js');
+const scStoreUrl = new Function(rh[0] + m[0] + '\nreturn scStoreUrl;')(); // trusted: our own file
 
 // affiliateUrl() from app.js, to check both pages treat Football Finery the same.
 const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
-const i = app.indexOf('function affiliateUrl(a)');
+const i = app.indexOf('function affiliateUrl(a,c)');
 const j = app.indexOf('function buildCard', i);
 assert.ok(i >= 0 && j > i, 'affiliateUrl not found in app.js');
 const affiliateUrl = new Function(app.slice(i, j) + '; return affiliateUrl;')(); // trusted: our own file
@@ -98,7 +100,7 @@ test('store_click is sent for Holy Grails cards and Favourites', () => {
   const an = fs.readFileSync(path.join(__dirname, '..', 'analytics.js'), 'utf8');
   assert.ok(an.includes("closest('a.card-btn, a.hg-card')"));
   assert.ok(an.includes("a.getAttribute('data-hg-store')"));
-  assert.ok(app.includes('window.kfTrack("store_click",{store:e.store||"",link_url:affiliateUrl(e.url)}),window.open(affiliateUrl(e.url),"_blank")'));
+  assert.ok(app.includes('window.kfTrack("store_click",{store:e.store||"",link_url:affiliateUrl(e.url)}),kfOpenStore(affiliateUrl(e.url))'));
 });
 
 // Those Days (thosedays.com, 4 EUR per completed sale since 24/11/2026): same
@@ -113,4 +115,40 @@ test('Those Days: ref=kitfinder on Advanced Search, search cards and Holy Grails
     assert.strictEqual(f('https://notthosedays.com/listing/x'), 'https://notthosedays.com/listing/x');
     assert.strictEqual(f('https://thosedays.com.evil.com/x'), 'https://thosedays.com.evil.com/x');
   }
+});
+
+// Retrotrøjer: same rule on the Advanced Search page, on Holy Grails cards and in app.js.
+// Always ref=kitfinder; country=XX only for DK, SE, NO, DE and GB.
+const RT = 'https://retrotrojer.dk/products/werder-bremen-hjemmebanetroje-1997-98-medium';
+const COUNTRIES = { DK: 'DK', SE: 'SE', NO: 'NO', DE: 'DE', GB: 'GB', ES: null, US: null, ZZ: null, '': null };
+
+test('Advanced Search: Retrotrøjer link gets ref=kitfinder and country only for DK/SE/NO/DE/GB', () => {
+  for (const [c, want] of Object.entries(COUNTRIES)) {
+    const o = new URL(scStoreUrl(RT, c));
+    assert.deepStrictEqual(o.searchParams.getAll('ref'), ['kitfinder'], c);
+    assert.strictEqual(o.searchParams.get('country'), want, c);
+  }
+  assert.strictEqual(scStoreUrl(RT), RT + '?ref=kitfinder');
+  assert.strictEqual(scStoreUrl(RT, 'DE'), RT + '?ref=kitfinder&country=DE');
+  assert.strictEqual(scStoreUrl(RT, 'GB'), RT + '?ref=kitfinder&country=GB');
+});
+
+test('Retrotrøjer: shirt-checker.js and app.js give the same link for every country', () => {
+  for (const h of ['retrotrojer.dk', 'www.xn--retrotrjer-6cb.dk', 'www.retrofootballstore.co.uk', 'www.retrofootballstore.de', 'www.retrofootballstore.se', 'www.retrofootballstore.no'])
+    for (const c of Object.keys(COUNTRIES).concat([undefined]))
+      assert.strictEqual(scStoreUrl('https://' + h + '/products/x?ref=kitfinder', c), affiliateUrl('https://' + h + '/products/x?ref=kitfinder', c), h + ' ' + c);
+});
+
+test('Holy Grails: Retrotrøjer link gets ref=kitfinder, with or without app.js', () => {
+  for (const f of [hgUrlWith(affiliateUrl), hgUrlNoApp]) {
+    assert.strictEqual(f(RT), RT + '?ref=kitfinder');
+    assert.deepStrictEqual(refs(f(RT + '?ref=kitfinder')), ['kitfinder']);
+  }
+});
+
+test('Advanced Search: country read only on click from Cloudflare, with a time limit, never stored', () => {
+  const k = sc.slice(sc.indexOf('function scVisitorCountry('), sc.indexOf('function scDisplaySizes('));
+  assert.ok(k.includes("fetch('/cdn-cgi/trace'"));
+  assert.ok(k.includes('scVisitorCountry(1200)'));
+  assert.ok(!/localStorage|sessionStorage|document\.cookie|kfTrack/.test(k));
 });
