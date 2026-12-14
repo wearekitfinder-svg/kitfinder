@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 
 const src = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
-const i = src.indexOf('function affiliateUrl(a)');
+const i = src.indexOf('function affiliateUrl(a,c)');
 assert.ok(i >= 0, 'affiliateUrl not found');
 const j = src.indexOf('function buildCard', i);
 const affiliateUrl = new Function(src.slice(i, j) + '; return affiliateUrl;')(); // trusted: our own file
@@ -94,4 +94,50 @@ test('index.html loads partners-data.js before app.js', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const d = html.search(/<script src="partners-data\.js\?v=\d+" defer><\/script>/), a = html.search(/<script src="app\.js\?v=\d+" defer><\/script>/);
   assert.ok(d >= 0 && a > d, 'partners-data.js must be loaded (defer) right before app.js');
+});
+
+// Retrotrøjer (10 %, prueba de 3 meses): una tienda Shopify con 5 webs por país.
+// Siempre ref=kitfinder; country=XX solo para DK, SE, NO, DE y GB (Shopify lleva a la web de ese país).
+const RT = 'https://retrotrojer.dk/products/werder-bremen-hjemmebanetroje-1997-98-medium';
+
+test('Retrotrøjer: ref=kitfinder always, also with no country known', () => {
+  for (const c of [undefined, null, '', 'XX', 'T1', 'ES', 'US']) {
+    const o = new URL(affiliateUrl(RT, c));
+    assert.deepStrictEqual(o.searchParams.getAll('ref'), ['kitfinder'], String(c));
+    assert.strictEqual(o.searchParams.has('country'), false, String(c));
+  }
+  assert.strictEqual(affiliateUrl(RT), RT + '?ref=kitfinder');
+});
+
+test('Retrotrøjer: country=XX for DK, SE, NO, DE and GB', () => {
+  for (const c of ['DK', 'SE', 'NO', 'DE', 'GB']) {
+    const o = new URL(affiliateUrl(RT, c));
+    assert.strictEqual(o.searchParams.get('ref'), 'kitfinder', c);
+    assert.strictEqual(o.searchParams.get('country'), c, c);
+  }
+  assert.strictEqual(affiliateUrl(RT, 'de'), RT + '?ref=kitfinder&country=DE');
+});
+
+test('Retrotrøjer: ES, US and unknown countries get no country', () => {
+  assert.strictEqual(affiliateUrl(RT, 'ES'), RT + '?ref=kitfinder');
+  assert.strictEqual(affiliateUrl(RT, 'US'), RT + '?ref=kitfinder');
+  assert.strictEqual(affiliateUrl(RT, 'ZZ'), RT + '?ref=kitfinder');
+  assert.strictEqual(affiliateUrl(RT + '?country=DE', 'ES'), RT + '?ref=kitfinder');
+});
+
+test('Retrotrøjer: all 5 domains (with and without www), ref never duplicated', () => {
+  for (const h of ['retrotrojer.dk', 'www.xn--retrotrjer-6cb.dk', 'www.retrofootballstore.co.uk', 'retrofootballstore.de', 'www.retrofootballstore.se', 'www.retrofootballstore.no']) {
+    const o = new URL(affiliateUrl('https://' + h + '/products/x?ref=kitfinder&ref=kitfinder', 'SE'));
+    assert.deepStrictEqual(o.searchParams.getAll('ref'), ['kitfinder'], h);
+    assert.strictEqual(o.searchParams.get('country'), 'SE', h);
+  }
+  assert.strictEqual(affiliateUrl('https://retrofootballstore.com/products/x', 'DE'), 'https://retrofootballstore.com/products/x');
+  assert.strictEqual(affiliateUrl('https://notretrotrojer.dk/products/x', 'DE'), 'https://notretrotrojer.dk/products/x');
+});
+
+test('Retrotrøjer: the country is read only on click and never stored', () => {
+  const k = src.slice(src.indexOf('function _kfVisitorCountry('), src.indexOf('document.addEventListener("click",function(ev){if(ev.defaultPrevented'));
+  assert.ok(k.includes('fetch("/cdn-cgi/trace"'), 'country comes from Cloudflare on our own domain');
+  assert.ok(k.includes('_kfVisitorCountry(1200)'), 'time limit so the click is never blocked');
+  assert.ok(!/localStorage|sessionStorage|document\.cookie|kfTrack/.test(k), 'the country must not be stored or sent');
 });

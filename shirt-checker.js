@@ -676,7 +676,10 @@ function scExtractSizeFromText(a,e){const n=a||"",r=e||"",t=[/\b(youth|junior|ki
 // searchParams.set: adds ?ref= or &ref=, never twice). Every other store is
 // returned untouched. Tested in tests/store-links.test.js, which also checks
 // that it gives the same result as affiliateUrl() for Football Finery.
-function scStoreUrl(url) {
+// Retrotrøjer's 5 storefronts (one Shopify shop). Same list as affiliateUrl() in app.js.
+const SC_RETRO_HOST = /^(www\.)?(retrotrojer\.dk|xn--retrotrjer-6cb\.dk|retrofootballstore\.(co\.uk|de|se|no))$/;
+
+function scStoreUrl(url, country) {
   if (!url) return url;
   try {
     var u = new URL(url);
@@ -685,9 +688,50 @@ function scStoreUrl(url) {
       u.searchParams.set('ref', 'kitfinder');
       return u.toString();
     }
+    // Retrotrøjer (10 %, 3-month trial): always ref=kitfinder; country=XX only for
+    // DK, SE, NO, DE or GB (Shopify then sends the visitor to that country's site).
+    if (SC_RETRO_HOST.test(u.hostname)) {
+      u.searchParams.set('ref', 'kitfinder');
+      var c = String(country || '').toUpperCase();
+      if (/^(DK|SE|NO|DE|GB)$/.test(c)) u.searchParams.set('country', c);
+      else u.searchParams.delete('country');
+      return u.toString();
+    }
   } catch (e) {}
   return url;
 }
+
+// Retrotrøjer click: same as kfOpenStore() in app.js. The visitor's country is asked to
+// Cloudflare (/cdn-cgi/trace on our own domain) only on click, never stored or sent
+// anywhere else; if that fails or takes over 1.2 s the link opens with ref=kitfinder only.
+// The tab opens on the click itself (so no popup blocker) and is pointed at the store after.
+function scVisitorCountry(ms) {
+  return new Promise(function (res) {
+    var ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var t = setTimeout(function () { if (ac) ac.abort(); res(null); }, ms);
+    fetch('/cdn-cgi/trace', { cache: 'no-store', credentials: 'omit', signal: ac ? ac.signal : undefined })
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (x) { clearTimeout(t); var m = /^loc=([A-Z]{2})$/m.exec(x || ''); res(m ? m[1] : null); })
+      .catch(function () { clearTimeout(t); res(null); });
+  });
+}
+document.addEventListener('click', function (ev) {
+  if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+  var a = ev.target && ev.target.closest && ev.target.closest('a[href][target="_blank"]');
+  if (!a) return;
+  var host = '';
+  try { host = new URL(a.href).hostname; } catch (e) { return; }
+  if (!SC_RETRO_HOST.test(host)) return;
+  var w = window.open('about:blank', '_blank');
+  if (!w) return; // blocked: let the normal link (ref=kitfinder only) open
+  ev.preventDefault();
+  try { w.opener = null; } catch (e) {}
+  var href = a.href;
+  scVisitorCountry(1200).then(function (c) {
+    var d = scStoreUrl(href, c);
+    try { w.location.replace(d); } catch (e) { window.open(d, '_blank'); }
+  });
+});
 
 function scDisplaySizes(p) {
   const raw = Array.isArray(p.sizes) ? p.sizes : [];

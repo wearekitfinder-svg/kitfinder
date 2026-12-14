@@ -1264,7 +1264,7 @@
 
 <script src="partners-data.js?v=2" defer></script>
 <script src="/card-carousel.js?v=1" defer></script>
-<script src="app.js?v=235" defer></script>
+<script src="app.js?v=236" defer></script>
 
 <!-- ── La Grada Newsletter Pop-up ───────────────────────────── -->
 <!-- Overlay (fondo oscuro) -->
@@ -1316,10 +1316,11 @@
 
   // Enlace de salida de una tarjeta Holy Grails: mismas reglas de afiliado que las
   // tarjetas de busqueda (affiliateUrl de app.js). Si app.js aun no ha cargado, al
-  // menos Football Finery y Those Days llevan ref=kitfinder (sin duplicarlo).
+  // menos Football Finery, Those Days y Retrotrøjer llevan ref=kitfinder (sin duplicarlo).
+  // El country=XX de Retrotrøjer lo añade app.js al hacer clic (ver kfOpenStore).
   function _hgUrl(u){
     if(typeof affiliateUrl==='function')return affiliateUrl(u);
-    try{var x=new URL(u);if(/(^|\.)(footballfinery\.(com|co\.uk)|thosedays\.com)$/.test(x.hostname)){x.searchParams.set('ref','kitfinder');return x.toString();}}catch(e){}
+    try{var x=new URL(u);if(/(^|\.)(footballfinery\.(com|co\.uk)|thosedays\.com)$/.test(x.hostname)||/^(www\.)?(retrotrojer\.dk|xn--retrotrjer-6cb\.dk|retrofootballstore\.(co\.uk|de|se|no))$/.test(x.hostname)){x.searchParams.set('ref','kitfinder');return x.toString();}}catch(e){}
     return u;
   }
 
