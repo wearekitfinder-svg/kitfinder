@@ -563,6 +563,19 @@ def apply(page, team, d, kind, links, members=None):
         if kind == "team":   # subtitulo "1,325 available right now" (texto y data-i18n-vars)
             t = re.sub(r'(<p class="kf-lp-sub"[^>]*data-i18n-vars="n=)[\d,]+(">)[\d,]+ available',
                        lambda m: f"{m.group(1)}{num(d['n'])}{m.group(2)}{num(d['n'])} available", t, count=1)
+    # ItemList con las paginas relacionadas (Ahrefs marcaba las 196 paginas de
+    # categoria sin ItemList, dic 2026). Se regenera en cada pasada.
+    t = re.sub(r'\n?<script type="application/ld\+json" id="kf-itemlist">.*?</script>\n?', "\n", t, flags=re.S)
+    if links:
+        title_m = re.search(r"<title>([^<]*)</title>", t)
+        il_name = html.unescape(title_m.group(1)).split("|")[0].strip() if title_m else team
+        il = {"@context": "https://schema.org", "@type": "ItemList", "name": il_name,
+              "numberOfItems": len(links),
+              "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": f"{nm} shirts",
+                                   "url": "https://wearekitfinder.com" + u}
+                                  for i, (nm, u) in enumerate(links)]}
+        t = t.replace("</head>", '<script type="application/ld+json" id="kf-itemlist">\n'
+                      + json.dumps(il, ensure_ascii=False, indent=2) + "\n</script>\n</head>", 1)
     t = re.sub(r'\n<script type="application/ld\+json" id="kf-faq">.*?</script>', "", t, flags=re.S)
     if qa:
         ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [

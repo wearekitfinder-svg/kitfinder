@@ -22,7 +22,7 @@ function countUp(node){
 var started=false;
 window.kfStart=function(){
 started=true;
-document.querySelectorAll('[data-count]').forEach(function(n,i){setTimeout(function(){countUp(n)},250+i*60)});
+document.querySelectorAll('[data-count]').forEach(function(n,i){setTimeout(function(){countUp(n)},300+i*60)});
 document.querySelectorAll('.meter i').forEach(function(i){i.style.width=0;setTimeout(function(){i.style.width=i.dataset.w+'%'},500)});
 if(window.__kfInit)window.__kfInit();
 };
@@ -890,7 +890,7 @@ window.kfRenderCatalog=function(s){
     var i=m.querySelector('i');i.dataset.w=v;m.querySelector('b').textContent=pctTxt(v);meters.push(i);
   });
   if(!started)return;
-  nodes.forEach(function(n,i){setTimeout(function(){countUp(n)},250+i*60)});
+  nodes.forEach(function(n,i){setTimeout(function(){countUp(n)},300+i*60)});
   meters.forEach(function(i){i.style.width=i.dataset.w+'%'});
 };
 
