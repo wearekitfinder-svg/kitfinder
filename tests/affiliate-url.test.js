@@ -141,3 +141,9 @@ test('Retrotrøjer: the country is read only on click and never stored', () => {
   assert.ok(k.includes('_kfVisitorCountry(1200)'), 'time limit so the click is never blocked');
   assert.ok(!/localStorage|sessionStorage|document\.cookie|kfTrack/.test(k), 'the country must not be stored or sent');
 });
+
+test('The Kitman: links get ref=11976 (approved 2026-12-17)', () => {
+  for (const u of ['https://www.thekitman.co.uk/products/x', 'https://thekitman.co.uk/products/x?variant=1'])
+    assert.strictEqual(new URL(affiliateUrl(u)).searchParams.get('ref'), '11976', u);
+  assert.strictEqual(affiliateUrl('https://notthekitman.co.uk/x'), 'https://notthekitman.co.uk/x');
+});
