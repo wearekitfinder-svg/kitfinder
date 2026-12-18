@@ -36,3 +36,10 @@
 @media(max-width:900px){:root .kf-foot-in{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){:root .kf-foot-in{grid-template-columns:1fr;gap:34px;padding:44px 20px 32px}}
 :root .kf-foot [hidden]{display:none}
+:root .kf-foot-directory{grid-template-columns:1fr 2fr 1fr;padding-top:8px}
+:root .kf-foot-directory h3 a{color:#fff}
+:root .kf-foot-dir{gap:8px;font-size:14px}
+:root .kf-foot-directory>div:nth-child(2) .kf-foot-dir{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}
+:root .kf-foot-n{color:rgba(255,255,255,.45);font-size:12.5px}
+@media(max-width:900px){:root .kf-foot-directory{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){:root .kf-foot-directory{grid-template-columns:1fr}:root .kf-foot-directory>div:nth-child(2) .kf-foot-dir{grid-template-columns:1fr 1fr}}
