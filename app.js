@@ -533,6 +533,7 @@ triggerCountrySearch=function(country){_origTriggerCountrySearch.apply(this,[cou
 
 // Mapas slug ↔ nombre real para ligas y países
 var _SLUG_TO_LEAGUE={
+  'championship':'Championship','serie-b':'Serie B','bundesliga-2':'Bundesliga 2',
   'fortuna-liga':'Fortuna Liga',
   'slovak-super-liga':'Slovak Super Liga',
   'austrian-bundesliga':'Austrian Bundesliga','belgian-pro-league':'Belgian Pro League',

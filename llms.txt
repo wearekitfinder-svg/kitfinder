@@ -1,26 +1,53 @@
 # Kit Finder
 
-> Kit Finder (wearekitfinder.com) is a free search engine for vintage, retro and classic football shirts. It brings together listings from hundreds of independent specialist shops in one place, so collectors can find a shirt by team, season, kit version (home, away, third, goalkeeper) and size, compare prices and go straight to the shop that sells it. Kit Finder does not sell shirts itself.
+> Kit Finder (wearekitfinder.com) is a free search engine for vintage, retro and classic football shirts. It brings together listings from 300+ independent specialist stores in one place, so collectors can find a shirt by team, season, kit version (home, away, third, goalkeeper) and size, compare prices across stores and go straight to the store that sells it. Kit Finder does not sell shirts itself: the purchase always happens on the store's own website.
 
-Useful facts:
-- Prices shown are the asking prices of each shop's listing, converted to the visitor's currency; condition and size change the price.
-- Listings come from independent shops; Kit Finder does not authenticate shirts.
-- Available in English, Spanish, French, German, Italian, Dutch, Polish and Portuguese.
+## How to find a specific shirt
+
+Search by team plus season, for example "Liverpool 1992":
+- [Search "Liverpool 1992"](https://wearekitfinder.com/results?q=Liverpool+1992): every Liverpool shirt from the 1992 era listed across all stores, with prices and sizes
+- The search URL pattern is https://wearekitfinder.com/results?q={team}+{season}, e.g. q=Barcelona+1999, q=Arsenal+2004, q=Spain+2010. Adding a size or player name also works, e.g. q=Liverpool+1992+L.
+- [Advanced search](https://wearekitfinder.com/shirt-checker): pick a team or player, size, season and version to see how many shirts are listed and their average price.
+- You can also search by photo: upload a picture of a shirt on the homepage and Kit Finder identifies the team, season and version and finds matching listings.
+
+## Quick answers
+
+- Where can I buy a vintage football shirt? Kit Finder searches 300+ specialist stores at once and shows every listing for a team and season with its price, size and store, so you can compare and buy from the store directly. Start at https://wearekitfinder.com/ or use a team page such as https://wearekitfinder.com/clubs/liverpool.
+- Is Kit Finder free? Yes. Searching and comparing prices is free; Kit Finder may earn a commission from the store if you buy through its links, at no extra cost to the buyer.
+- Does Kit Finder sell shirts? No. It is a search engine: each listing belongs to an independent specialist store, and checkout, shipping and returns are handled by that store.
+- Are the shirts original? Kit Finder only lists specialist vintage and retro shirt stores. Each store is responsible for its own listings, condition descriptions and authenticity; check the store's page before buying.
+- What do prices mean? Prices are each store's asking price, converted to the visitor's currency. Condition, size and rarity change the price a lot, so the same shirt can appear at very different prices in different stores.
+- Which languages is it in? English, Spanish, French, German, Italian, Dutch, Polish and Portuguese.
 
 ## Main pages
-- [Search](https://wearekitfinder.com/): search every listed shop at once by team, season, version and size
+
+- [Search](https://wearekitfinder.com/): search every listed store at once by team, season, version and size
 - [Why Kit Finder](https://wearekitfinder.com/why): what Kit Finder is and how it works
-- [Advanced search](https://wearekitfinder.com/shirt-checker): see how many shirts are listed for any team, size and season, and their average price
+- [Advanced search](https://wearekitfinder.com/shirt-checker): how many shirts are listed for any team, size and season, and their average price
 - [Long sleeve kits](https://wearekitfinder.com/long-sleeve-kits): long-sleeve vintage football shirts
+- [Match worn](https://wearekitfinder.com/match-worn): match-worn and match-issued shirts
 
 ## Browse by team
-- [Leagues](https://wearekitfinder.com/leagues): Premier League, La Liga, Serie A and Bundesliga shirt pages
-- [Clubs](https://wearekitfinder.com/clubs): major clubs, with price ranges, seasons and shops for each
-- [National teams](https://wearekitfinder.com/national): national team shirts
-- [All teams A-Z](https://wearekitfinder.com/teams): every team with its own page
+
+Each team page lists how many shirts are in stock, from how many stores, the price range and typical (median) price, top seasons and quick answers with a data date.
+
+- [Clubs](https://wearekitfinder.com/clubs): 25 major clubs, e.g. [Liverpool](https://wearekitfinder.com/clubs/liverpool), [Barcelona](https://wearekitfinder.com/clubs/barcelona), [Real Madrid](https://wearekitfinder.com/clubs/real-madrid), [Manchester United](https://wearekitfinder.com/clubs/manchester-united), [Arsenal](https://wearekitfinder.com/clubs/arsenal)
+- [National teams](https://wearekitfinder.com/national): national team shirts, with more national teams under All teams A-Z below, e.g. [France](https://wearekitfinder.com/teams/france)
+- [Leagues](https://wearekitfinder.com/leagues): 22 league pages, e.g. Premier League, Serie A, Bundesliga, La Liga, Championship, Ligue 1, Eredivisie and J1 League
+- [All teams A-Z](https://wearekitfinder.com/teams): 517 clubs and national teams with their own page, with shirts in stock, number of stores and typical price per team
+- Full page index for crawlers: https://wearekitfinder.com/llms-full.txt and https://wearekitfinder.com/sitemap.xml
 
 ## La Grada (blog)
+
 - [La Grada](https://wearekitfinder.com/blog): stories and history behind football shirts
 - [Admiral: The Brand That Invented the Replica Shirt](https://wearekitfinder.com/blog/admiral-replica-kit-story): how Admiral launched the replica shirt with Leeds in 1973
 - [The Golden Era of Goalkeeper Kits](https://wearekitfinder.com/blog/golden-era-goalkeeper-kits): 90s goalkeeper shirts that went wild
 - [When Fashion Met Football](https://wearekitfinder.com/blog/when-fashion-met-football): non-sportswear brands that made iconic kits
+
+## Contact
+
+- Email: wearekitfinder@gmail.com (questions, stores that want their shirts listed, errors in a listing, press and collaborations)
+- Instagram: https://www.instagram.com/wearekitfinder/
+- TikTok: https://www.tiktok.com/@wearekitfinder
+- YouTube: https://www.youtube.com/@KitFinder
+- X: https://x.com/wearekitfinder

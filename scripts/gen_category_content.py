@@ -63,7 +63,18 @@ HAND_PAGES = {
 DISPLAY = {"Atletico Madrid": "Atlético Madrid", "Club Nacional de Football": "Nacional",
            "Penarol": "Peñarol", "Tottenham Hotspur": "Tottenham"}
 LEAGUES = {"leagues/premier-league": "Premier League", "leagues/la-liga": "La Liga",
-           "leagues/serie-a": "Serie A", "leagues/bundesliga": "Bundesliga"}
+           "leagues/serie-a": "Serie A", "leagues/bundesliga": "Bundesliga",
+           "leagues/championship": "Championship", "leagues/ligue-1": "Ligue 1",
+           "leagues/scottish-premiership": "Scottish Premiership",
+           "leagues/eredivisie": "Eredivisie", "leagues/serie-b": "Serie B",
+           "leagues/brasileirao": "Brasileirão", "leagues/bundesliga-2": "Bundesliga 2",
+           "leagues/mls": "MLS", "leagues/super-lig": "Super Lig",
+           "leagues/liga-profesional-argentina": "Liga Profesional Argentina",
+           "leagues/j1-league": "J1 League", "leagues/belgian-pro-league": "Belgian Pro League",
+           "leagues/primeira-liga": "Primeira Liga", "leagues/liga-mx": "Liga MX",
+           "leagues/swiss-super-league": "Swiss Super League",
+           "leagues/austrian-bundesliga": "Austrian Bundesliga", "leagues/a-league": "A-League",
+           "leagues/super-league-greece": "Super League Greece"}
 HUBS = {"clubs": ("/clubs", "All clubs", "hub_all_clubs"), "national": ("/national", "All national teams", "hub_all_national"),
         "leagues": ("/leagues", "All leagues", "hub_all_leagues"), "teams": ("/teams", "All teams A-Z", "teams_all_az")}
 
@@ -625,19 +636,41 @@ def build_registry(S, teams_tbl, league_teams):
     url_of = {d1s[0]: ("/" + page, shown) for page, (shown, d1s, kind) in pages.items()}
 
     lower = {t.lower(): t for t in S}
-    league_of = {}
-    for lg, names in league_teams.items():
-        for nm in names:
-            if nm in lower:
-                league_of.setdefault(lower[nm], lg)
     country_of, tipo_of = {}, {}
+    alias_to_team = {}
     for tm in teams_tbl:
+        canon = lower.get(tm["nombre_canonico"].lower())
         for nm in [tm["nombre_canonico"]] + json.loads(tm.get("alias") or "[]"):
             if nm.lower() in lower:
                 country_of.setdefault(lower[nm.lower()], tm["pais"])
                 tipo_of.setdefault(lower[nm.lower()], tm["tipo"])
+                alias_to_team.setdefault(nm.lower(), lower[nm.lower()])
+            elif canon:
+                alias_to_team.setdefault(nm.lower(), canon)
+    # LEAGUE_TEAMS usa nombres cortos ("marseille", "lyon", "nagoya grampus"):
+    # se resuelven por alias de la tabla teams y, si no, por subconjunto de
+    # palabras contra products.team ("marseille" -> "Olympique Marseille").
+    team_toks = [(t, set(re.findall(r"[a-z0-9]+", t.lower()))) for t in S]
+    def resolve(nm):
+        n = nm.lower()
+        if n in lower:
+            return lower[n]
+        if n in alias_to_team:
+            return alias_to_team[n]
+        nt = set(re.findall(r"[a-z0-9]+", n))
+        cands = [t for t, tt in team_toks if nt and (nt <= tt or tt <= nt)]
+        return max(cands, key=lambda t: count(S, t)) if cands else None
+    league_of, league_members = {}, {}
+    for lg, names in league_teams.items():
+        members = []
+        for nm in names:
+            t = resolve(nm)
+            if t and t not in members:
+                members.append(t)
+                league_of.setdefault(t, lg)
+        league_members[lg] = members
     for page, lg in LEAGUES.items():
-        pages[page] = (lg, [t for t in S if league_of.get(t) == lg], "league")
+        pages[page] = (lg, league_members.get(lg, []), "league")
     return pages, url_of, league_of, country_of, tipo_of
 
 
@@ -668,7 +701,7 @@ def related_links(page, pages, url_of, league_of, country_of, tipo_of, S):
 
     is_nat = lambda t: tipo_of.get(t) == "seleccion" or url_of[t][0].startswith("/national/")
     if kind == "league":
-        others = [("/" + p, LEAGUES[p]) for p in LEAGUES if p != page]
+        others = [("/" + p, LEAGUES[p]) for p in list(LEAGUES)[:4] if p != page][:3]
         add(d1s, 8 - len(others))
         pick += others
     elif kind == "national" or is_nat(me):
