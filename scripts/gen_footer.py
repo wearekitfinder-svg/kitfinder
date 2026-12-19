@@ -22,7 +22,7 @@ import os
 import re
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FOOTER_CSS_V = "4"
+FOOTER_CSS_V = "5"
 FOOTER_JS_V = "1"
 ANALYTICS_V = "3"
 I18N_V = "20"
@@ -47,84 +47,10 @@ ICONS = {
                '<path d="M14 3c.4 2.6 2.3 4.4 5 4.6"/></svg>'),
 }
 
-# Directorio del pie: ligas, clubes y selecciones con su nº de camisetas.
-# Conteos de D1 (products.team) del 2026-12-18; ligas = suma de sus equipos
-# (LEAGUE_TEAMS de app.js). Solo se enlaza a paginas que existen; las ligas
-# sin pagina propia van a su vista dinamica /league/<slug> (router de app.js).
-# Al refrescar datos SEO, actualizar estos numeros.
-DIRECTORY = [
-    ("footer_leagues", "Leagues", "/leagues", [
-        ("Premier League", 109305, "/leagues/premier-league"),
-        ("Serie A", 51536, "/leagues/serie-a"),
-        ("Bundesliga", 37243, "/leagues/bundesliga"),
-        ("La Liga", 34081, "/leagues/la-liga"),
-        ("Championship", 23466, "/league/championship"),
-        ("Ligue 1", 18453, "/league/ligue-1"),
-        ("Scottish Premiership", 10935, "/league/scottish-premiership"),
-        ("Eredivisie", 9564, "/league/eredivisie"),
-        ("Serie B", 8613, "/league/serie-b"),
-        ("J1 League", 7515, "/league/j1-league"),
-        ("Brasileirão", 6421, "/league/brasileirao"),
-        ("Bundesliga 2", 5572, "/league/bundesliga-2"),
-    ]),
-    ("footer_clubs", "Clubs", "/clubs", [
-        ("Manchester United", 22181, "/clubs/manchester-united"),
-        ("Liverpool", 15394, "/clubs/liverpool"),
-        ("Bayern Munich", 12803, "/clubs/bayern-munich"),
-        ("Barcelona", 12797, "/clubs/barcelona"),
-        ("Real Madrid", 11276, "/clubs/real-madrid"),
-        ("Juventus", 10646, "/clubs/juventus"),
-        ("Arsenal", 8791, "/clubs/arsenal"),
-        ("Paris Saint-Germain", 7744, "/clubs/psg"),
-        ("Chelsea", 7671, "/clubs/chelsea"),
-        ("Manchester City", 7564, "/clubs/manchester-city"),
-        ("Borussia Dortmund", 7008, "/clubs/borussia-dortmund"),
-        ("AC Milan", 6302, "/clubs/ac-milan"),
-        ("Inter Milan", 5206, "/clubs/inter-milan"),
-        ("Rangers", 4750, "/teams/rangers"),
-        ("Tottenham", 4615, "/clubs/tottenham"),
-        ("Celtic", 4322, "/teams/celtic"),
-        ("Ajax", 4313, "/clubs/ajax"),
-        ("Newcastle United", 4054, "/teams/newcastle-united"),
-        ("AS Roma", 3686, "/teams/as-roma"),
-        ("Everton", 3447, "/teams/everton"),
-        ("Leeds United", 3167, "/teams/leeds-united"),
-        ("Olympique Marseille", 2886, "/teams/olympique-marseille"),
-        ("Borussia Monchengladbach", 2494, "/teams/borussia-monchengladbach"),
-        ("Napoli", 2417, "/clubs/napoli"),
-    ]),
-    ("footer_national", "National teams", "/national", [
-        ("England", 9819, "/national/england"),
-        ("Germany", 9425, "/teams/germany"),
-        ("Italy", 7836, "/teams/italy"),
-        ("Spain", 3483, "/teams/spain"),
-        ("Netherlands", 3349, "/teams/netherlands"),
-        ("Brazil", 3333, "/national/brazil"),
-        ("Argentina", 3289, "/national/argentina"),
-        ("Scotland", 1807, "/teams/scotland"),
-        ("USA", 1770, "/teams/usa"),
-        ("Portugal", 1680, "/teams/portugal"),
-        ("Wales", 1558, "/teams/wales"),
-        ("Japan", 1380, "/teams/japan"),
-        ("Belgium", 1337, "/teams/belgium"),
-        ("Northern Ireland", 1138, "/teams/northern-ireland"),
-        ("Denmark", 1114, "/teams/denmark"),
-        ("Republic of Ireland", 1039, "/teams/republic-of-ireland"),
-    ]),
-]
+# El directorio de ligas/clubes/selecciones con conteos vive en la seccion
+# Explore de la portada (index.html), no en el pie (decision de Miguel,
+# 2026-12-19). Al refrescar datos SEO, actualizar alli los numeros.
 
-
-def directory_html():
-    cols = []
-    for key, title, hub, items in DIRECTORY:
-        lis = "".join(
-            f'<li><a href="{href}">{name} <span class="kf-foot-n">({n:,})</span></a></li>'
-            for name, n, href in items)
-        cols.append(
-            f'    <div><h3><a href="{hub}" data-i18n="{key}">{title}</a></h3>'
-            f'<ul class="kf-foot-dir">{lis}</ul></div>')
-    return ('  <div class="kf-foot-in kf-foot-directory">\n'
-            + "\n".join(cols) + "\n  </div>")
 
 
 def link(href, key, text, info=None):
@@ -176,7 +102,6 @@ def footer_html(home):
         'data-i18n="footer_cookie_settings">Cookie settings</button></li></ul>',
         '    </div>',
         '  </div>',
-        directory_html(),
         '  <div class="kf-foot-bar"><p data-i18n="footer_copy">© 2026 Kit Finder. Kit Finder may earn a commission if you buy '
         'through our links. This doesn’t change the price you pay. All trademarks belong to their respective owners.</p></div>',
         '</footer>',
