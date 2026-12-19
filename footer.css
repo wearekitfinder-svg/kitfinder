@@ -5,7 +5,7 @@
 :root .kf-foot{display:block;background:#1e2530;color:rgba(255,255,255,.72);font-family:'Outfit',system-ui,sans-serif;font-size:15px;line-height:1.5;text-align:left;padding:0;margin:0;border-top:3px solid #1FAF6D}
 :root .kf-foot a{color:rgba(255,255,255,.72);text-decoration:none;transition:color .18s}
 :root .kf-foot a:hover,:root .kf-foot a:focus-visible{color:#1FAF6D}
-:root .kf-foot-in{max-width:1200px;margin:0 auto;padding:56px 24px 40px;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px}
+:root .kf-foot-in{max-width:1200px;margin:0 auto;padding:56px 24px 40px;display:grid;grid-template-columns:1.25fr 2.7fr .75fr .85fr;gap:36px}
 :root .kf-foot-in>div{min-width:0}
 :root .kf-foot h3{margin:0 0 18px;font-family:inherit;font-size:15px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff}
 :root .kf-foot ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;font-size:15px}
@@ -36,23 +36,16 @@
 @media(max-width:900px){:root .kf-foot-in{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){:root .kf-foot-in{grid-template-columns:1fr;gap:34px;padding:44px 20px 32px}}
 :root .kf-foot [hidden]{display:none}
-/* Seccion Explore de la portada: directorio ligas/clubes/selecciones con conteos */
-:root .kf-explore{background:#1e2530;color:rgba(255,255,255,.72);font-family:'Outfit',system-ui,sans-serif;font-size:15px;line-height:1.5;text-align:left;border-top:3px solid #1FAF6D}
-:root .kf-explore-in{max-width:1200px;margin:0 auto;padding:56px 24px 48px}
-:root .kf-explore h2{margin:0 0 18px;font-size:28px;font-weight:800;letter-spacing:.02em;color:#fff}
-:root .kf-explore-nav{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 36px}
-:root .kf-explore-nav a{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 18px;font-weight:600;transition:border-color .18s,color .18s}
-:root .kf-explore-nav a:hover,:root .kf-explore-nav a:focus-visible{color:#1FAF6D;border-color:#1FAF6D}
-:root .kf-explore-grid{display:grid;grid-template-columns:1fr 2fr 1fr;gap:40px}
-:root .kf-explore-grid>div{min-width:0}
-:root .kf-explore h3{margin:0 0 18px;font-size:15px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff}
-:root .kf-explore h3 a{color:#fff;text-decoration:none}
-:root .kf-explore h3 a:hover{color:#1FAF6D}
-:root .kf-explore ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}
-:root .kf-explore li{margin:0;padding:0}
-:root .kf-explore-dir a{color:rgba(255,255,255,.72);text-decoration:none;transition:color .18s}
-:root .kf-explore-dir a:hover,:root .kf-explore-dir a:focus-visible{color:#1FAF6D}
-:root .kf-explore-grid>div:nth-child(2) .kf-explore-dir{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}
-:root .kf-explore-n{color:rgba(255,255,255,.45);font-size:12.5px}
-@media(max-width:900px){:root .kf-explore-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:560px){:root .kf-explore-grid{grid-template-columns:1fr}:root .kf-explore-grid>div:nth-child(2) .kf-explore-dir{grid-template-columns:1fr 1fr}:root .kf-explore-in{padding:44px 20px 36px}}
+/* EXPLORE del pie expandido: clubes, selecciones y ligas con conteos dentro
+   de su columna, en subcolumnas (decision de Miguel, 2026-12-20). */
+:root .kf-foot-explore-grid{display:grid;grid-template-columns:1.55fr 1fr 1fr;gap:28px}
+:root .kf-foot-explore-grid>div{min-width:0}
+:root .kf-foot h4{margin:0 0 12px;font-size:14.5px;font-weight:700;color:#fff}
+:root .kf-foot h4 a{color:#fff}
+:root .kf-foot h4 a:hover,:root .kf-foot h4 a:focus-visible{color:#1FAF6D}
+:root .kf-foot .kf-foot-dir{gap:7px;font-size:13.5px}
+:root .kf-foot .kf-foot-dir-clubs{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+:root .kf-foot-n{color:rgba(255,255,255,.45);font-size:11.5px;white-space:nowrap}
+:root .kf-foot-teams{margin-top:20px}
+@media(max-width:1020px){:root .kf-foot-in{grid-template-columns:1fr 1fr}:root .kf-foot-explore{grid-column:span 2;order:3}}
+@media(max-width:560px){:root .kf-foot-in{grid-template-columns:1fr}:root .kf-foot-explore{grid-column:auto}:root .kf-foot-explore-grid{grid-template-columns:1fr 1fr}:root .kf-foot-explore-grid>div:first-child{grid-column:span 2}}
