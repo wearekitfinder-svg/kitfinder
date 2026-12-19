@@ -22,7 +22,7 @@ import os
 import re
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FOOTER_CSS_V = "7"
+FOOTER_CSS_V = "8"
 FOOTER_JS_V = "1"
 ANALYTICS_V = "3"
 I18N_V = "20"
@@ -47,67 +47,6 @@ ICONS = {
                '<path d="M14 3c.4 2.6 2.3 4.4 5 4.6"/></svg>'),
 }
 
-# Directorio dentro de la columna EXPLORE del pie (decision de Miguel,
-# 2026-12-20): clubes bajo Clubs, selecciones bajo National teams y ligas
-# bajo Leagues, con conteos D1 del 2026-12-18. Actualizar aqui al refrescar.
-EXPLORE_CLUBS = [
-    ('/clubs/manchester-united', 'Manchester United', '22,181'),
-    ('/clubs/liverpool', 'Liverpool', '15,394'),
-    ('/clubs/bayern-munich', 'Bayern Munich', '12,803'),
-    ('/clubs/barcelona', 'Barcelona', '12,797'),
-    ('/clubs/real-madrid', 'Real Madrid', '11,276'),
-    ('/clubs/juventus', 'Juventus', '10,646'),
-    ('/clubs/arsenal', 'Arsenal', '8,791'),
-    ('/clubs/psg', 'Paris Saint-Germain', '7,744'),
-    ('/clubs/chelsea', 'Chelsea', '7,671'),
-    ('/clubs/manchester-city', 'Manchester City', '7,564'),
-    ('/clubs/borussia-dortmund', 'Borussia Dortmund', '7,008'),
-    ('/clubs/ac-milan', 'AC Milan', '6,302'),
-    ('/clubs/inter-milan', 'Inter Milan', '5,206'),
-    ('/teams/rangers', 'Rangers', '4,750'),
-    ('/clubs/tottenham', 'Tottenham', '4,615'),
-    ('/teams/celtic', 'Celtic', '4,322'),
-    ('/clubs/ajax', 'Ajax', '4,313'),
-    ('/teams/newcastle-united', 'Newcastle United', '4,054'),
-    ('/teams/as-roma', 'AS Roma', '3,686'),
-    ('/teams/everton', 'Everton', '3,447'),
-    ('/teams/leeds-united', 'Leeds United', '3,167'),
-    ('/teams/olympique-marseille', 'Olympique Marseille', '2,886'),
-    ('/teams/borussia-monchengladbach', 'Borussia Monchengladbach', '2,494'),
-    ('/clubs/napoli', 'Napoli', '2,417'),
-]
-EXPLORE_NATIONAL = [
-    ('/national/england', 'England', '9,819'),
-    ('/teams/germany', 'Germany', '9,425'),
-    ('/teams/italy', 'Italy', '7,836'),
-    ('/teams/spain', 'Spain', '3,483'),
-    ('/teams/netherlands', 'Netherlands', '3,349'),
-    ('/national/brazil', 'Brazil', '3,333'),
-    ('/national/argentina', 'Argentina', '3,289'),
-    ('/teams/scotland', 'Scotland', '1,807'),
-    ('/teams/usa', 'USA', '1,770'),
-    ('/teams/portugal', 'Portugal', '1,680'),
-    ('/teams/wales', 'Wales', '1,558'),
-    ('/teams/japan', 'Japan', '1,380'),
-    ('/teams/belgium', 'Belgium', '1,337'),
-    ('/teams/northern-ireland', 'Northern Ireland', '1,138'),
-    ('/teams/denmark', 'Denmark', '1,114'),
-    ('/teams/republic-of-ireland', 'Republic of Ireland', '1,039'),
-]
-EXPLORE_LEAGUES = [
-    ('/leagues/premier-league', 'Premier League', '109,305'),
-    ('/leagues/serie-a', 'Serie A', '51,536'),
-    ('/leagues/bundesliga', 'Bundesliga', '37,243'),
-    ('/leagues/la-liga', 'La Liga', '34,081'),
-    ('/league/championship', 'Championship', '23,466'),
-    ('/league/ligue-1', 'Ligue 1', '18,453'),
-    ('/league/scottish-premiership', 'Scottish Premiership', '10,935'),
-    ('/league/eredivisie', 'Eredivisie', '9,564'),
-    ('/league/serie-b', 'Serie B', '8,613'),
-    ('/league/j1-league', 'J1 League', '7,515'),
-    ('/league/brasileirao', 'Brasileirão', '6,421'),
-    ('/league/bundesliga-2', 'Bundesliga 2', '5,572'),
-]
 
 
 
@@ -117,25 +56,19 @@ def link(href, key, text, info=None):
     onclick = f' onclick="showInfo(\'{info}\',event)"' if info else ""
     return f'<li><a href="{href}"{onclick} data-i18n="{key}">{text}</a></li>'
 
-def dir_list(rows):
-    return "".join(
-        f'<li><a href="{h}">{t} <span class="kf-foot-n">({n})</span></a></li>'
-        for h, t, n in rows)
-
-
 def explore_html():
+    # Pie como la captura original de Miguel: EXPLORE solo con sus 4 enlaces.
+    # Los directorios con conteos viven dentro de /clubs, /national,
+    # /leagues y /teams, no en el pie (correccion 2026-12-20).
     return (
-        '    <div class="kf-foot-explore">'
+        '    <div>'
         '<h3 data-i18n="footer_explore">Explore</h3>'
-        '<div class="kf-foot-explore-grid">'
-        '<div><h4><a href="/clubs" data-i18n="footer_clubs">Clubs</a></h4>'
-        f'<ul class="kf-foot-dir kf-foot-dir-clubs">{dir_list(EXPLORE_CLUBS)}</ul></div>'
-        '<div><h4><a href="/national" data-i18n="footer_national">National teams</a></h4>'
-        f'<ul class="kf-foot-dir">{dir_list(EXPLORE_NATIONAL)}</ul></div>'
-        '<div><h4><a href="/leagues" data-i18n="footer_leagues">Leagues</a></h4>'
-        f'<ul class="kf-foot-dir">{dir_list(EXPLORE_LEAGUES)}</ul>'
-        '<h4 class="kf-foot-teams"><a href="/teams" data-i18n="footer_teams">Teams</a></h4></div>'
-        '</div></div>'
+        '<ul>'
+        + link("/clubs", "footer_clubs", "Clubs")
+        + link("/national", "footer_national", "National teams")
+        + link("/leagues", "footer_leagues", "Leagues")
+        + link("/teams", "footer_teams", "Teams")
+        + '</ul></div>'
     )
 
 
