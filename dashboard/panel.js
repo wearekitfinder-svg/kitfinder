@@ -666,7 +666,82 @@ function renderAtypicalNote(rows){
 }
 
 /* auth.js llama a esto al entrar: a partir de aquí el selector ya pide datos. */
-window.kfAfStart=function(){AF.ready=true;window.kfAfLoad()};
+window.kfAfStart=function(){AF.ready=true;window.kfAfLoad();window.kfCfsLoad()};
+
+/* ---------- Classic Football Shirts · Tapfiliate, en libras ----------
+   Las filas salen de affiliate_daily como las de eBay (/admin/affiliates/daily).
+   Las copia cada lunes kitfinder-automation (cfs_tapfiliate_to_d1.py) desde
+   Airtable: una fila por mes, source='api'. Los meses antiguos pueden ser
+   filas a mano día a día; aquí se suman igual. Nada se convierte: libras tal
+   cual (una fila en otra moneda no se suma y se avisa). No depende del
+   selector de periodo: siempre mes en curso, mes anterior y total histórico.
+   Un dato que no viene es «no data», nunca 0. El total histórico sale de la
+   nota de la fila más reciente (formato fijo, ver LIFETIME_RE). */
+var CFS_STORE='Classic Football Shirts',CFS_PROGRAM='tapfiliate';
+var MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var LIFETIME_RE=/Lifetime \(Tapfiliate, read (\d{4}-\d{2}-\d{2})\): (\d+) conversions, sales (\d+(?:\.\d+)?), approved (\d+(?:\.\d+)?)/;
+function gbp(cents){var a=Math.abs(cents),s=String(Math.trunc(a/100)).replace(/\B(?=(\d{3})+(?!\d))/g,',');return (cents<0?'-':'')+'£'+s+'.'+('0'+a%100).slice(-2)}
+function dayEn(s){var t=new Date(utcDay(s));return t.getUTCDate()+' '+MON_EN[t.getUTCMonth()]}
+function monthEn(ym){return MON_EN[+ym.slice(5,7)-1]+' '+ym.slice(0,4)}
+function prevMonth(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7)-1;if(m<1){m=12;y--}return y+'-'+pad2(m)}
+/* filas de un mes -> {n, orders, sales, pend, appr (céntimos o null), last, est, other} */
+function cfsMonth(rows,ym){
+  var x={n:0,orders:null,sales:null,pend:null,appr:null,last:'',est:false,other:0};
+  rows.forEach(function(r){
+    if(String(r.day).slice(0,7)!==ym)return;
+    if(r.currency!=='GBP'){x.other++;return}
+    x.n++;if(r.day>x.last)x.last=r.day;
+    if(r.orders!=null)x.orders=(x.orders||0)+(Number(r.orders)||0);
+    [['sales','sales_amount'],['pend','commission_pending'],['appr','commission_approved']].forEach(function(f){
+      if(r[f[1]]!=null)x[f[0]]=(x[f[0]]||0)+c2(r[f[1]]);
+    });
+    if(r.commission_pending!=null&&/estimate/i.test(r.note||''))x.est=true;
+  });
+  return x;
+}
+function cfsCells(tr,vals){
+  var tds=tr.querySelectorAll('td');
+  vals.forEach(function(v,i){
+    var td=tds[i+1],none=v===null;
+    td.textContent=none?'no data':v;td.classList.toggle('e',none);
+    td.title=none?'Not in the data (this is not a 0)':'';
+  });
+}
+function cfsRow(id,label,x){
+  var tr=document.getElementById(id);
+  tr.firstElementChild.textContent=label;
+  if(!x||!x.n){cfsCells(tr,[null,null,null,null]);return}
+  cfsCells(tr,[x.orders===null?null:fmt(x.orders).replace(/\./g,','),
+    x.sales===null?null:gbp(x.sales),
+    x.pend===null?null:(x.est?'≈ ':'')+gbp(x.pend),
+    x.appr===null?null:gbp(x.appr)]);
+}
+window.kfCfsLoad=function(){
+  if(!window.kfAffiliates)return;
+  var note=document.getElementById('cfsNote');if(!note)return;
+  var cur=todayYmd().slice(0,7),prev=prevMonth(cur);
+  // desde el mes anterior: la fila con el total histórico es la del último mes copiado
+  window.kfAffiliates.daily(prev+'-01',todayYmd()).then(function(d){
+    var rows=((d&&d.rows)||[]).filter(function(r){return r.store===CFS_STORE&&r.program===CFS_PROGRAM});
+    var c=cfsMonth(rows,cur),p=cfsMonth(rows,prev);
+    cfsRow('cfsCur','This month · '+monthEn(cur)+(c.n&&c.last<todayYmd()?' (to '+dayEn(c.last)+')':''),c);
+    cfsRow('cfsPrev','Last month · '+monthEn(prev)+(p.n&&p.last<prev+'-'+pad2(new Date(Date.UTC(+prev.slice(0,4),+prev.slice(5,7),0)).getUTCDate())?' (to '+dayEn(p.last)+')':''),p);
+    var life=null;
+    rows.slice().sort(function(a,b){return a.day<b.day?1:-1}).some(function(r){var m=LIFETIME_RE.exec(r.note||'');if(m)life=m;return !!m});
+    var lt=document.getElementById('cfsLife');
+    lt.firstElementChild.textContent=life?'Lifetime (Tapfiliate, read '+dayEn(life[1])+' '+life[1].slice(0,4)+')':'Lifetime';
+    cfsCells(lt,life?[fmt(+life[2]).replace(/\./g,','),gbp(c2(life[3])),null,gbp(c2(life[4]))]:[null,null,null,null]);
+    var t=['Pending = not yet approved by the store; approved = confirmed commission.'];
+    if(c.est||p.est)t.push('≈ pending commission is an estimate from the Tapfiliate report.');
+    t.push('Copied from the Tapfiliate dashboard every Monday (via Airtable).');
+    if(c.other||p.other)t.push('Some rows are not in GBP and are left out.');
+    note.textContent=t.join(' ');
+  },function(e){
+    console.warn('[panel] Classic Football Shirts (Tapfiliate):',e.message);
+    ['cfsCur','cfsPrev','cfsLife'].forEach(function(id){cfsCells(document.getElementById(id),[null,null,null,null])});
+    note.textContent=e.status===401||e.status===403?'Your session has expired. Reload the page and sign in again.':'Could not load the Classic Football Shirts figures'+(e.status?' (error '+e.status+')':'')+'.';
+  });
+};
 
 /* ---------- tráfico web (de /admin/ga4/daily) ----------
    Mismo periodo que afiliados. «Usuarios activos (suma diaria)» es la suma
