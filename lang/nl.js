@@ -493,6 +493,7 @@ KF_TRANSLATIONS.nl = {
   "teams_back": "← Terug naar alle teams",
   "teams_h1": "{team} vintage shirts",
   "teams_sub": "{n} nu beschikbaar, vergeleken in meer dan 250 speciaalzaken.",
+  "teams_sub_s": "{n} nu beschikbaar bij {s} winkels, naast elkaar vergeleken.",
   "teams_cta": "Zoek alle {team}-shirts →",
   "teams_famous_players": "Bekende spelers beschikbaar:",
   "teams_also_browse": "Bekijk ook",
