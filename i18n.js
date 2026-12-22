@@ -390,6 +390,7 @@ function _kfLegalKey(key) { return !KF_TRANSLATE_LEGAL && /^(cookie_|(why|about|
       "teams_back": "← Back to all teams",
       "teams_h1": "{team} Vintage Shirts",
       "teams_sub": "{n} available right now, compared across 300+ specialist stores.",
+      "teams_sub_s": "{n} available right now from {s} stores, compared side by side.",
       "teams_cta": "Search all {team} shirts →",
       "teams_famous_players": "Famous players available:",
       "teams_also_browse": "Also browse",

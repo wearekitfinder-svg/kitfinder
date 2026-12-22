@@ -493,6 +493,7 @@ KF_TRANSLATIONS.pt = {
   "teams_back": "← Voltar a todas as equipes",
   "teams_h1": "Camisas vintage {team}",
   "teams_sub": "{n} disponíveis agora, comparadas em mais de 250 lojas especializadas.",
+  "teams_sub_s": "{n} disponíveis agora em {s} lojas, comparadas lado a lado.",
   "teams_cta": "Buscar todas as camisas {team} →",
   "teams_famous_players": "Jogadores famosos disponíveis:",
   "teams_also_browse": "Veja também",

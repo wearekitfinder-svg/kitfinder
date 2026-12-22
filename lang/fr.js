@@ -493,6 +493,7 @@ KF_TRANSLATIONS.fr = {
   "teams_back": "← Retour à toutes les équipes",
   "teams_h1": "Maillots vintage {team}",
   "teams_sub": "{n} disponibles en ce moment, comparés dans plus de 250 boutiques spécialisées.",
+  "teams_sub_s": "{n} disponibles en ce moment dans {s} boutiques, comparés côte à côte.",
   "teams_cta": "Rechercher tous les maillots {team} →",
   "teams_famous_players": "Joueurs célèbres disponibles :",
   "teams_also_browse": "À voir aussi",

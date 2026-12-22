@@ -5,3 +5,5 @@
 /dashboard/nuevo    /dashboard/  301
 /dashboard/nuevo/   /dashboard/  301
 /dashboard/nuevo/*  /dashboard/  301
+/teams/red-star    /teams/red-star-paris   301
+/teams/red-star/   /teams/red-star-paris   301

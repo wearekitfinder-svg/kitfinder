@@ -493,6 +493,7 @@ KF_TRANSLATIONS.de = {
   "teams_back": "← Zurück zu allen Teams",
   "teams_h1": "{team} Vintage-Trikots",
   "teams_sub": "{n} jetzt verfügbar, verglichen in über 250 Fachshops.",
+  "teams_sub_s": "{n} jetzt verfügbar in {s} Shops, direkt verglichen.",
   "teams_cta": "Alle {team}-Trikots durchsuchen →",
   "teams_famous_players": "Bekannte Spieler verfügbar:",
   "teams_also_browse": "Weitere Teams",
