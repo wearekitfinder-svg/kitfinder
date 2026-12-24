@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/dashboard/panel.css?v=19"/>
+<link rel="stylesheet" href="/dashboard/panel.css?v=20"/>
 </head>
 <body>
 
@@ -43,21 +43,21 @@
   <section class="card hi rise" style="--i:0">
     <div class="top"><span class="lab">Usuarios</span><a class="go" href="https://analytics.google.com/analytics/web/?authuser=4#/a391893487p540384905/reports/intelligenthome" target="_blank" rel="noopener">Abrir Analytics →</a></div>
     <div class="ukp">
-      <div class="k main sel" data-p="30" role="button" tabindex="0"><div class="l"><span id="uDayLab">Hoy</span></div><div class="num empty" id="uDay">—</div><span class="ks" id="uDaySub"></span></div>
-      <div class="k" data-p="mes" role="button" tabindex="0"><div class="l"><span id="uMonthLab">Este mes</span></div><div class="num empty" id="uMonth">—</div><span class="ks" id="uMonthSub"></span><span class="ks" id="uMonthSub2"></span></div>
+      <div class="k main"><div class="l"><span id="uDayLab">Hoy</span></div><div class="num empty" id="uDay">—</div><span class="ks" id="uDaySub"></span></div>
+      <div class="k sel" data-p="mes" role="button" tabindex="0"><div class="l"><span id="uMonthLab">Este mes</span></div><div class="num empty" id="uMonth">—</div><span class="ks" id="uMonthSub"></span><span class="ks" id="uMonthSub2"></span></div>
       <div class="k" data-p="anio" role="button" tabindex="0"><div class="l"><span>Este año</span></div><div class="num empty" id="uYear">—</div><span class="ks" id="uYearSub"></span></div>
     </div>
     <div class="useg">
     <div class="seg" id="seg" role="tablist" aria-label="Periodo">
       <span class="pill" id="pill"></span>
-      <button class="on" data-p="30">Últimos 30 días</button><button data-p="mes">Mes</button><button data-p="anio">Este año</button>
+      <button class="on" data-p="mes">Mes</button><button data-p="anio">Este año</button>
     </div>
     <select class="afsel" id="uMonthSel" aria-label="Mes de la tarjeta Usuarios"></select>
     </div>
     <div class="uhead"><b id="uHeadNum"></b><span id="uHeadTxt"></span></div>
     <div class="chart" id="ch"><svg class="cv" id="sv" viewBox="0 0 560 220" role="img" aria-label="Usuarios por periodo"></svg><div class="tip" id="tip"></div></div>
     <button type="button" class="go utraffic" id="uToTraffic" hidden></button>
-    <p class="note afx" id="uNote">«Suma diaria» = suma de los usuarios activos de cada día: quien entra 3 días cuenta 3 veces. «Únicos» = personas distintas en el periodo, del informe de GA4 de 30 días o de cada mes cerrado. Por eso no coinciden.</p>
+    <p class="note afx" id="uNote">«Suma diaria» = suma de los usuarios activos de cada día: quien entra 3 días cuenta 3 veces. «Únicos» = personas distintas en el periodo, del informe de GA4 de cada mes cerrado. Por eso no coinciden.</p>
   </section>
 
   <section class="card rise" style="--i:1">
@@ -159,7 +159,7 @@
       <tr data-store="Football Finery" data-af="ffinery"><td><a class="pl" href="https://footballfinery.com" target="_blank" rel="noopener">Football Finery ↗</a></td><td class="afg e">—</td><td class="m afa e">—</td><td class="m afa e">—</td><td class="m afa e">—</td></tr>
       <tr data-store="Those Days" data-af="thosedays"><td><a class="pl" href="https://thosedays.com" target="_blank" rel="noopener">Those Days ↗</a></td><td class="afg e">—</td><td class="m afa e">—</td><td class="m afa e">—</td><td class="m afa e">—</td></tr>
       <tr data-store="Retrotrøjer" data-af="retrotrojer"><td><a class="pl" href="https://retrotrojer.dk/?ref=kitfinder" target="_blank" rel="noopener">Retrotrøjer ↗</a></td><td class="afg e">—</td><td class="m afa e">—</td><td class="m afa e">—</td><td class="m afa e">—</td></tr>
-      <tr data-store="The Kitman" data-af="thekitman"><td><a class="pl" href="https://www.thekitman.co.uk/?ref=11976" target="_blank" rel="noopener">The Kitman ↗</a></td><td class="afg e">—</td><td class="m afa e">—</td><td class="m afa e">—</td><td class="m afa e">—</td></tr>
+      <tr data-store="The Kitman" data-af="thekitman"><td><a class="pl" href="https://www.thekitman.co.uk/my-account/afwc-dashboard/" target="_blank" rel="noopener">The Kitman ↗</a></td><td class="afg e">—</td><td class="m afa e">—</td><td class="m afa e">—</td><td class="m afa e">—</td></tr>
       <tr data-store="Massilia Shirt Club" data-af="massilia"><td><a class="pl" href="https://massiliashirtclub.fr" target="_blank" rel="noopener">Massilia Shirt Club ↗</a></td><td class="afg e">—</td><td class="m afa e">—</td><td class="m afa e">—</td><td class="m afa e">—</td></tr>
       <tr class="tot"><td>Total</td><td id="afTotGa4">—</td><td class="m afa">—</td><td class="m afa">—</td><td class="m afa">—</td></tr>
     </tbody>
@@ -217,7 +217,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="/dashboard/fx.js?v=1"></script>
-<script src="/dashboard/panel.js?v=18"></script>
+<script src="/dashboard/panel.js?v=19"></script>
 <script src="/dashboard/lock.js?v=3"></script>
 <script src="/dashboard/auth.js?v=13"></script>
 </body>

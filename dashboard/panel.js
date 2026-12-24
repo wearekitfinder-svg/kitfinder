@@ -30,15 +30,15 @@ if(window.__kfInit)window.__kfInit();
 /* ---------- tarjeta Usuarios ----------
    Dos fuentes de GA4 que NO dan la misma cifra:
    - /analytics (instantáneas que guarda kitfinder-automation): usuarios
-     ÚNICOS (personas distintas) de los últimos 30 días ('rolling30d') y de
-     cada mes cerrado ('month').
+     ÚNICOS (personas distintas) de cada mes cerrado ('month'). La de 30 días
+     ('rolling30d') solo se usa como respaldo en la tabla de afiliados.
    - /admin/ga4/daily (tabla ga4_daily): usuarios activos de CADA DÍA. Sumar
      días da la «suma diaria» (quien entra 3 días cuenta 3), que nunca se
      presenta como «usuarios» a secas ni se mezcla con los únicos.
    Los datos de un día llegan cuando corre el proceso diario, así que «Hoy»
    enseña el último día con datos y dice de qué fecha es. */
 var sv=document.getElementById('sv'),ch=document.getElementById('ch'),tip=document.getElementById('tip');
-var W=560,H=220,L=36,R=14,T=16,B=28,cur='30',TU=16;
+var W=560,H=220,L=36,R=14,T=16,B=28,cur='mes',TU=16;
 function emptyText(svg,x,y,txt){var t=el('text',{x:x,y:y,'text-anchor':'middle',style:'font:500 15px "DM Sans",sans-serif;fill:#5b7468'},svg);t.textContent=txt}
 function ymdUTC(t){var d=new Date(t);return d.getUTCFullYear()+'-'+pad2(d.getUTCMonth()+1)+'-'+pad2(d.getUTCDate())}
 function dayRange(from,to){
@@ -89,15 +89,7 @@ function draw(key){
     else emptyText(sv,W/2,H/2+4,'Sin datos todavía');
     return;
   }
-  var t=todayYmd();
-  if(key==='30'){
-    var r=DATA.last30,ok=r&&r.users_active!=null;
-    headline(ok?fmt(r.users_active):'—',ok?'usuarios únicos · '+(r.users_new!=null?fmt(r.users_new):'—')+' nuevos (30 días'+(r.range_end?' hasta '+dayTxt(r.range_end):'')+')':(DATA.loaded?'Sin datos de los últimos 30 días':'Cargando…'));
-    var to=ok&&r.range_end?r.range_end.slice(0,10):t,from=ok&&r.range_start?r.range_start.slice(0,10):ymdUTC(utcDay(t)-29*864e5);
-    drawDays(dayRange(from,to));
-  }else{
-    drawMonth(UM);
-  }
+  drawMonth(UM);
 }
 /* Mes elegido en el desplegable de la tarjeta. Cada cifra dice de dónde sale:
    «suma diaria» (ga4_daily, desde el 5 ago 2026) o «usuarios únicos» (informe
@@ -215,12 +207,12 @@ function setPeriod(p){
   var b=seg.querySelector('[data-p="'+p+'"]');
   if(!b||b.classList.contains('on'))return;
   btns.forEach(function(x){x.classList.remove('on')});b.classList.add('on');movePill(b);
-  document.querySelectorAll('.k').forEach(function(k){k.classList.toggle('sel',k.dataset.p===p)});
+  document.querySelectorAll('.k[data-p]').forEach(function(k){k.classList.toggle('sel',k.dataset.p===p)});
   tip.classList.remove('show');sv.classList.add('swap');
   setTimeout(function(){draw(p);sv.classList.remove('swap')},200);
 }
 btns.forEach(function(b){b.addEventListener('click',function(){setPeriod(b.dataset.p)})});
-document.querySelectorAll('.k').forEach(function(k){
+document.querySelectorAll('.k[data-p]').forEach(function(k){
   k.addEventListener('click',function(){setPeriod(k.dataset.p)});
   k.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();setPeriod(k.dataset.p)}});
 });
@@ -235,7 +227,7 @@ document.getElementById('uToTraffic').addEventListener('click',function(){
   document.getElementById('gaCard').scrollIntoView({behavior:'smooth',block:'start'});
 });
 function init(){movePill(seg.querySelector('.on'));movePills()}
-draw('30');
+draw('mes');
 if(document.fonts&&document.fonts.ready){document.fonts.ready.then(init)}
 init();window.__kfInit=init;window.addEventListener('resize',init);
 
