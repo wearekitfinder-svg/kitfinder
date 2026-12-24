@@ -356,3 +356,5 @@ td.afmsg{text-align:left;white-space:normal}
 .bcol .tasks li .tgs{flex-basis:100%;justify-content:flex-start;padding-left:35px}
 .tg.ov{background:rgba(255,106,88,.16);color:var(--coral)}
 .bempty{margin:0;padding:12px 14px;color:var(--dim);font-size:13.5px;border:1px dashed var(--line);border-radius:14px}
+/* «Hoy» es solo informativa: no abre ningún periodo */
+.ukp .k:not([data-p]){cursor:default}
