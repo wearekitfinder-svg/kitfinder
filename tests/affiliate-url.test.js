@@ -97,38 +97,38 @@ test('index.html loads partners-data.js before app.js', () => {
 });
 
 // Retrotrøjer (10 %, prueba de 3 meses): una tienda Shopify con 5 webs por país.
-// Siempre ref=kitfinder; country=XX solo para DK, SE, NO, DE y GB (Shopify lleva a la web de ese país).
+// Siempre dt_id + ref=KITFINDER; country=XX solo para DK, SE, NO, DE y GB (Shopify lleva a la web de ese país).
 const RT = 'https://retrotrojer.dk/products/werder-bremen-hjemmebanetroje-1997-98-medium';
 
-test('Retrotrøjer: ref=kitfinder always, also with no country known', () => {
+test('Retrotrøjer: dt_id + ref=KITFINDER always, also with no country known', () => {
   for (const c of [undefined, null, '', 'XX', 'T1', 'ES', 'US']) {
     const o = new URL(affiliateUrl(RT, c));
-    assert.deepStrictEqual(o.searchParams.getAll('ref'), ['kitfinder'], String(c));
+    assert.deepStrictEqual(o.searchParams.getAll('ref'), ['KITFINDER'], String(c));
     assert.strictEqual(o.searchParams.has('country'), false, String(c));
   }
-  assert.strictEqual(affiliateUrl(RT), RT + '?ref=kitfinder');
+  assert.strictEqual(affiliateUrl(RT), RT + '?dt_id=3850050&ref=KITFINDER');
 });
 
 test('Retrotrøjer: country=XX for DK, SE, NO, DE and GB', () => {
   for (const c of ['DK', 'SE', 'NO', 'DE', 'GB']) {
     const o = new URL(affiliateUrl(RT, c));
-    assert.strictEqual(o.searchParams.get('ref'), 'kitfinder', c);
+    assert.strictEqual(o.searchParams.get('ref'), 'KITFINDER', c);
     assert.strictEqual(o.searchParams.get('country'), c, c);
   }
-  assert.strictEqual(affiliateUrl(RT, 'de'), RT + '?ref=kitfinder&country=DE');
+  assert.strictEqual(affiliateUrl(RT, 'de'), RT + '?dt_id=3850050&ref=KITFINDER&country=DE');
 });
 
 test('Retrotrøjer: ES, US and unknown countries get no country', () => {
-  assert.strictEqual(affiliateUrl(RT, 'ES'), RT + '?ref=kitfinder');
-  assert.strictEqual(affiliateUrl(RT, 'US'), RT + '?ref=kitfinder');
-  assert.strictEqual(affiliateUrl(RT, 'ZZ'), RT + '?ref=kitfinder');
-  assert.strictEqual(affiliateUrl(RT + '?country=DE', 'ES'), RT + '?ref=kitfinder');
+  assert.strictEqual(affiliateUrl(RT, 'ES'), RT + '?dt_id=3850050&ref=KITFINDER');
+  assert.strictEqual(affiliateUrl(RT, 'US'), RT + '?dt_id=3850050&ref=KITFINDER');
+  assert.strictEqual(affiliateUrl(RT, 'ZZ'), RT + '?dt_id=3850050&ref=KITFINDER');
+  assert.strictEqual(affiliateUrl(RT + '?country=DE', 'ES'), RT + '?dt_id=3850050&ref=KITFINDER');
 });
 
 test('Retrotrøjer: all 5 domains (with and without www), ref never duplicated', () => {
   for (const h of ['retrotrojer.dk', 'www.xn--retrotrjer-6cb.dk', 'www.retrofootballstore.co.uk', 'retrofootballstore.de', 'www.retrofootballstore.se', 'www.retrofootballstore.no']) {
     const o = new URL(affiliateUrl('https://' + h + '/products/x?ref=kitfinder&ref=kitfinder', 'SE'));
-    assert.deepStrictEqual(o.searchParams.getAll('ref'), ['kitfinder'], h);
+    assert.deepStrictEqual(o.searchParams.getAll('ref'), ['KITFINDER'], h);
     assert.strictEqual(o.searchParams.get('country'), 'SE', h);
   }
   assert.strictEqual(affiliateUrl('https://retrofootballstore.com/products/x', 'DE'), 'https://retrofootballstore.com/products/x');

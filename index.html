@@ -1262,7 +1262,7 @@
 
 <script src="partners-data.js?v=2" defer></script>
 <script src="/card-carousel.js?v=1" defer></script>
-<script src="app.js?v=236" defer></script>
+<script src="app.js?v=237" defer></script>
 
 <!-- ── La Grada Newsletter Pop-up ───────────────────────────── -->
 <!-- Overlay (fondo oscuro) -->
@@ -1318,7 +1318,7 @@
   // El country=XX de Retrotrøjer lo añade app.js al hacer clic (ver kfOpenStore).
   function _hgUrl(u){
     if(typeof affiliateUrl==='function')return affiliateUrl(u);
-    try{var x=new URL(u);if(/(^|\.)(footballfinery\.(com|co\.uk)|thosedays\.com)$/.test(x.hostname)||/^(www\.)?(retrotrojer\.dk|xn--retrotrjer-6cb\.dk|retrofootballstore\.(co\.uk|de|se|no))$/.test(x.hostname)){x.searchParams.set('ref','kitfinder');return x.toString();}}catch(e){}
+    try{var x=new URL(u);if(/(^|\.)(footballfinery\.(com|co\.uk)|thosedays\.com)$/.test(x.hostname)){x.searchParams.set('ref','kitfinder');return x.toString();}if(/^(www\.)?(retrotrojer\.dk|xn--retrotrjer-6cb\.dk|retrofootballstore\.(co\.uk|de|se|no))$/.test(x.hostname)){x.searchParams.set('dt_id','3850050');x.searchParams.set('ref','KITFINDER');return x.toString();}}catch(e){}
     return u;
   }
 

@@ -688,10 +688,12 @@ function scStoreUrl(url, country) {
       u.searchParams.set('ref', 'kitfinder');
       return u.toString();
     }
-    // Retrotrøjer (10 %, 3-month trial): always ref=kitfinder; country=XX only for
+    // Retrotrøjer (10 %, 3-month trial): always the Shopify Collabs codes
+    // (dt_id=3850050&ref=KITFINDER, as in its Store link); country=XX only for
     // DK, SE, NO, DE or GB (Shopify then sends the visitor to that country's site).
     if (SC_RETRO_HOST.test(u.hostname)) {
-      u.searchParams.set('ref', 'kitfinder');
+      u.searchParams.set('dt_id', '3850050');
+      u.searchParams.set('ref', 'KITFINDER');
       var c = String(country || '').toUpperCase();
       if (/^(DK|SE|NO|DE|GB)$/.test(c)) u.searchParams.set('country', c);
       else u.searchParams.delete('country');
