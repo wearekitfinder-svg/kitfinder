@@ -118,31 +118,31 @@ test('Those Days: ref=kitfinder on Advanced Search, search cards and Holy Grails
 });
 
 // Retrotrøjer: same rule on the Advanced Search page, on Holy Grails cards and in app.js.
-// Always ref=kitfinder; country=XX only for DK, SE, NO, DE and GB.
+// Always dt_id + ref=KITFINDER; country=XX only for DK, SE, NO, DE and GB.
 const RT = 'https://retrotrojer.dk/products/werder-bremen-hjemmebanetroje-1997-98-medium';
 const COUNTRIES = { DK: 'DK', SE: 'SE', NO: 'NO', DE: 'DE', GB: 'GB', ES: null, US: null, ZZ: null, '': null };
 
-test('Advanced Search: Retrotrøjer link gets ref=kitfinder and country only for DK/SE/NO/DE/GB', () => {
+test('Advanced Search: Retrotrøjer link gets dt_id + ref=KITFINDER and country only for DK/SE/NO/DE/GB', () => {
   for (const [c, want] of Object.entries(COUNTRIES)) {
     const o = new URL(scStoreUrl(RT, c));
-    assert.deepStrictEqual(o.searchParams.getAll('ref'), ['kitfinder'], c);
+    assert.deepStrictEqual(o.searchParams.getAll('ref'), ['KITFINDER'], c);
     assert.strictEqual(o.searchParams.get('country'), want, c);
   }
-  assert.strictEqual(scStoreUrl(RT), RT + '?ref=kitfinder');
-  assert.strictEqual(scStoreUrl(RT, 'DE'), RT + '?ref=kitfinder&country=DE');
-  assert.strictEqual(scStoreUrl(RT, 'GB'), RT + '?ref=kitfinder&country=GB');
+  assert.strictEqual(scStoreUrl(RT), RT + '?dt_id=3850050&ref=KITFINDER');
+  assert.strictEqual(scStoreUrl(RT, 'DE'), RT + '?dt_id=3850050&ref=KITFINDER&country=DE');
+  assert.strictEqual(scStoreUrl(RT, 'GB'), RT + '?dt_id=3850050&ref=KITFINDER&country=GB');
 });
 
 test('Retrotrøjer: shirt-checker.js and app.js give the same link for every country', () => {
   for (const h of ['retrotrojer.dk', 'www.xn--retrotrjer-6cb.dk', 'www.retrofootballstore.co.uk', 'www.retrofootballstore.de', 'www.retrofootballstore.se', 'www.retrofootballstore.no'])
     for (const c of Object.keys(COUNTRIES).concat([undefined]))
-      assert.strictEqual(scStoreUrl('https://' + h + '/products/x?ref=kitfinder', c), affiliateUrl('https://' + h + '/products/x?ref=kitfinder', c), h + ' ' + c);
+      assert.strictEqual(scStoreUrl('https://' + h + '/products/x?dt_id=3850050&ref=KITFINDER', c), affiliateUrl('https://' + h + '/products/x?dt_id=3850050&ref=KITFINDER', c), h + ' ' + c);
 });
 
-test('Holy Grails: Retrotrøjer link gets ref=kitfinder, with or without app.js', () => {
+test('Holy Grails: Retrotrøjer link gets dt_id + ref=KITFINDER, with or without app.js', () => {
   for (const f of [hgUrlWith(affiliateUrl), hgUrlNoApp]) {
-    assert.strictEqual(f(RT), RT + '?ref=kitfinder');
-    assert.deepStrictEqual(refs(f(RT + '?ref=kitfinder')), ['kitfinder']);
+    assert.strictEqual(f(RT), RT + '?dt_id=3850050&ref=KITFINDER');
+    assert.deepStrictEqual(refs(f(RT + '?dt_id=3850050&ref=KITFINDER')), ['KITFINDER']);
   }
 });
 
