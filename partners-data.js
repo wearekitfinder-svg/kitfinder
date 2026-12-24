@@ -19,5 +19,6 @@ var KF_PARTNERS = [
   {"slug": "cfs", "name": "Classic Football Shirts", "store": "classic football shirts", "ranking": true},
   {"slug": "kitplug", "name": "Kit Plug", "store": "kit plug", "ranking": true},
   {"slug": "retrotrojer", "name": "Retrotrøjer", "store": "retrotrøjer", "ranking": true},
-  {"slug": "thekitman", "name": "The Kitman", "store": "the kitman", "ranking": true}
+  {"slug": "thekitman", "name": "The Kitman", "store": "the kitman", "ranking": true},
+  {"slug": "footysweats", "name": "Footy Sweats", "store": "footy sweats", "ranking": true}
 ];

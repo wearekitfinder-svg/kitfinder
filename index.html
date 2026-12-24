@@ -1260,9 +1260,9 @@
   <p class="info-aff-notice" style="max-width:750px;width:100%;margin:1rem auto 4.5rem;padding:10px 14px;border-radius:10px;background:rgba(13,17,23,.78);color:rgba(255,255,255,.75);text-align:center;font-size:12px;line-height:1.5;"><span data-i18n="footer_aff_notice">Kit Finder may earn a commission if you buy through our links. This doesn’t change the price you pay.</span> <a href="/affiliate" onclick="showInfo('affiliate',event)" data-i18n="footer_affiliate" style="color:#fff;text-decoration:underline;white-space:nowrap;">Affiliate disclosure</a></p>
 </div>
 
-<script src="partners-data.js?v=3" defer></script>
+<script src="partners-data.js?v=4" defer></script>
 <script src="/card-carousel.js?v=1" defer></script>
-<script src="app.js?v=237" defer></script>
+<script src="app.js?v=238" defer></script>
 
 <!-- ── La Grada Newsletter Pop-up ───────────────────────────── -->
 <!-- Overlay (fondo oscuro) -->
@@ -1318,7 +1318,7 @@
   // El country=XX de Retrotrøjer lo añade app.js al hacer clic (ver kfOpenStore).
   function _hgUrl(u){
     if(typeof affiliateUrl==='function')return affiliateUrl(u);
-    try{var x=new URL(u);if(/(^|\.)(footballfinery\.(com|co\.uk)|thosedays\.com)$/.test(x.hostname)){x.searchParams.set('ref','kitfinder');return x.toString();}if(/^(www\.)?(retrotrojer\.dk|xn--retrotrjer-6cb\.dk|retrofootballstore\.(co\.uk|de|se|no))$/.test(x.hostname)){x.searchParams.set('dt_id','3850050');x.searchParams.set('ref','KITFINDER');return x.toString();}}catch(e){}
+    try{var x=new URL(u);if(/(^|\.)(footballfinery\.(com|co\.uk)|thosedays\.com)$/.test(x.hostname)){x.searchParams.set('ref','kitfinder');return x.toString();}if(/(^|\.)footysweats\.com$/.test(x.hostname)){x.searchParams.set('dt_id','3871100');x.searchParams.set('ref','KITFINDER');return x.toString();}if(/^(www\.)?(retrotrojer\.dk|xn--retrotrjer-6cb\.dk|retrofootballstore\.(co\.uk|de|se|no))$/.test(x.hostname)){x.searchParams.set('dt_id','3850050');x.searchParams.set('ref','KITFINDER');return x.toString();}}catch(e){}
     return u;
   }
 
