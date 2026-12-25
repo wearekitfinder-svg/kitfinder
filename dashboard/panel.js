@@ -311,7 +311,8 @@ var AF_MATCH={
   thosedays:['thosedays'],
   massilia:['massiliashirtclub'],
   thekitman:['thekitman'],
-  retrotrojer:['retrotrojer','retrotrjer','retrofootballstore']
+  retrotrojer:['retrotrojer','retrotrjer','retrofootballstore'],
+  footysweats:['footysweats']
 };
 var SNAP=null; // clics de 30 días por tienda (snapshot rolling30d), por clave de AF_MATCH
 function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
