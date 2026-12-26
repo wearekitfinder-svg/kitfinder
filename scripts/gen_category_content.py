@@ -476,6 +476,14 @@ def set_head(t, title, desc):
     return t
 
 
+def sync_ld_desc(t):
+    """Misma descripcion en los datos estructurados (CollectionPage) que en la meta
+    description: antes el JSON-LD de /teams se quedaba con la cifra del alta."""
+    desc = html.unescape(re.search(r'<meta name="description" content="([^"]*)"', t).group(1))
+    return re.sub(r'("@type":\s*"CollectionPage",\s*"name":\s*"[^"]*",\s*"description":\s*)"(?:[^"\\]|\\.)*"',
+                  lambda m: m.group(1) + json.dumps(desc, ensure_ascii=False), t, count=1)
+
+
 def rounded(n):
     """Cifra para <title>/description que envejece bien: 3,412 -> "3,400+", 137 -> "130+",
     49 -> "40+". Por debajo de 20 se deja exacta."""
@@ -571,6 +579,7 @@ def apply(page, team, d, kind, links, members=None):
                          retro_desc(team, d["n"], d["n_stores"], d["stores"][0][0] if d["stores"] else ""))
         else:
             t = set_head(t, new_title(old_title, kind, team, d["n"]), new_desc(rng, team, d, kind))
+        t = sync_ld_desc(t)
         if kind == "team":   # subtitulo "1,325 available right now" (texto y data-i18n-vars)
             t = re.sub(r'(<p class="kf-lp-sub"[^>]*data-i18n-vars="n=)[\d,]+(">)[\d,]+ available',
                        lambda m: f"{m.group(1)}{num(d['n'])}{m.group(2)}{num(d['n'])} available", t, count=1)
