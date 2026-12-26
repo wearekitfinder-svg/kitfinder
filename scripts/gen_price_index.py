@@ -48,7 +48,7 @@ def refresh():
 
 def slug_url(team):
     s = team.lower().replace(" ", "-")
-    for s in ({"barcelona": "barcelona", "as-roma": "as-roma"}.get(s, s), s.replace("as-", ""), s.replace("ac-", "")):
+    for s in ({"tottenham-hotspur": "tottenham", "paris-saint-germain": "psg"}.get(s, s), s.replace("as-", ""), s.replace("ac-", "")):
         for base in ("clubs", "national", "teams"):
             if os.path.exists(os.path.join(REPO, base, s, "index.html")):
                 return f"/{base}/{s}"
