@@ -1,38 +1,68 @@
-/* Kit Finder — pie de pagina comun a toda la web (scripts/gen_footer.py lo
-   inserta en cada pagina). Selectores con :root delante para ganar a las
-   reglas genericas footer{...} y .landing-footer footer{...} de styles.css
-   sin tocarlas. Siempre oscuro, en paginas claras y oscuras. */
-:root .kf-foot{display:block;background:#1e2530;color:rgba(255,255,255,.72);font-family:'Outfit',system-ui,sans-serif;font-size:15px;line-height:1.5;text-align:left;padding:0;margin:0;border-top:3px solid #1FAF6D}
-:root .kf-foot a{color:rgba(255,255,255,.72);text-decoration:none;transition:color .18s}
-:root .kf-foot a:hover,:root .kf-foot a:focus-visible{color:#1FAF6D}
-:root .kf-foot-in{max-width:1200px;margin:0 auto;padding:56px 24px 40px;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:36px}
+/* Kit Finder — pie "gigante" comun a toda la web (scripts/gen_footer.py lo inserta
+   en cada pagina). Selectores con :root delante para ganar a las reglas genericas
+   footer{...} y .landing-footer footer{...} de styles.css sin tocarlas. Siempre
+   crema, en paginas claras y oscuras. */
+:root .kf-foot{--ink:#14181d;--soft:#4d5258;--green:#0AB050;--green-ink:#067a37;display:block;background:#f6f1e7;color:var(--ink);font-family:'Outfit',system-ui,sans-serif;font-size:16px;line-height:1.5;text-align:left;padding:0;margin:0;border:0;overflow:hidden}
+:root .kf-foot a,:root .kf-foot-linkbtn{color:var(--ink);text-decoration:none;transition:color .18s}
+:root .kf-foot a:hover,:root .kf-foot a:focus-visible,:root .kf-foot-linkbtn:hover,:root .kf-foot-linkbtn:focus-visible{color:var(--green-ink);text-decoration:underline;text-underline-offset:4px}
+:root .kf-foot :focus-visible{outline:2px solid var(--green-ink);outline-offset:3px}
+:root .kf-foot-in,:root .kf-foot-word,:root .kf-foot-bar{box-sizing:border-box;width:100%;max-width:1440px;margin:0 auto;padding-left:32px;padding-right:32px}
+:root .kf-foot-in{padding-top:72px;padding-bottom:56px;display:grid;grid-template-columns:minmax(0,2.6fr) repeat(3,minmax(0,1fr));gap:40px}
 :root .kf-foot-in>div{min-width:0}
-:root .kf-foot h3{margin:0 0 18px;font-family:inherit;font-size:15px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff}
-:root .kf-foot ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;font-size:15px}
-:root .kf-foot li{margin:0;padding:0}
-:root .kf-foot-social{display:flex;flex-wrap:nowrap;gap:12px;margin:0 0 22px}
-:root .kf-foot-social a{flex:none;display:inline-flex;width:42px;height:42px;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.18);border-radius:50%}
-:root .kf-foot-social a:hover,:root .kf-foot-social a:focus-visible{border-color:#1FAF6D}
-:root .kf-foot-social svg{display:block}
-:root .kf-foot-nl{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:16px}
-:root .kf-foot-nl .kf-foot-nl-t{display:block;font-size:13px;color:#fff;font-weight:600;margin:0 0 10px}
-:root .kf-foot-nl .kf-foot-nl-t a{color:#fff;text-decoration:none}
+:root .kf-foot .kf-foot-h{margin:0;max-width:12em;font-size:clamp(34px,3.7vw,54px);line-height:1.06;font-weight:700;letter-spacing:-.025em;color:var(--ink);text-wrap:balance}
+:root .kf-foot-h em{font-style:normal;color:var(--green)}
+:root .kf-foot .kf-foot-sub{margin:20px 0 0;max-width:30em;font-size:17px;color:var(--soft)}
+:root .kf-foot .kf-foot-sub a{color:var(--green-ink);font-weight:600;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
+:root .kf-foot-nl{margin-top:24px;max-width:460px}
 :root .kf-foot-nl form{display:flex;gap:8px;margin:0}
-:root .kf-foot-nl input{flex:1;min-width:0;background:#fff;border:1px solid #c9cfd6;border-radius:10px;padding:11px 12px;color:#1e2530;font:inherit;font-size:14px;margin:0}
-:root .kf-foot-nl input::placeholder{color:#8a939e}
-:root .kf-foot-nl input:focus{outline:none;border-color:#1FAF6D}
-:root .kf-foot-nl button{flex:none;background:#1FAF6D;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
-:root .kf-foot-nl button:hover{background:#178a55}
+:root .kf-foot-nl input{flex:1;min-width:0;background:#fff;border:1px solid #8b8a82;border-radius:10px;padding:13px 14px;color:var(--ink);font:inherit;font-size:16px;margin:0}
+:root .kf-foot-nl input::placeholder{color:#6b6f74}
+:root .kf-foot-nl button{flex:none;background:var(--green);color:var(--ink);border:0;border-radius:10px;padding:13px 20px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;transition:background .18s}
+:root .kf-foot-nl button:hover{background:#2cc56c}
 :root .kf-foot-nl button:disabled{opacity:.6;cursor:progress}
-:root .kf-foot-nl p{margin:10px 0 0;font-size:12px;line-height:1.5;color:rgba(255,255,255,.55)}
-:root .kf-foot-nl p a{text-decoration:underline}
-:root .kf-foot-nl .kf-foot-msg{color:#fff}
-:root .kf-foot-nl .kf-foot-msg.err{color:#ff8a8a}
-:root .kf-foot-linkbtn{background:none;border:0;padding:0;margin:0;font:inherit;color:rgba(255,255,255,.72);cursor:pointer;text-align:left;transition:color .18s}
-:root .kf-foot-linkbtn:hover,:root .kf-foot-linkbtn:focus-visible{color:#1FAF6D}
-:root .kf-foot-bar{border-top:1px solid rgba(255,255,255,.1)}
-:root .kf-foot-bar p{max-width:1200px;margin:0 auto;padding:20px 24px 26px;font-size:12.5px;line-height:1.6;color:rgba(255,255,255,.5);text-align:center}
-:root .kf-foot-bar a{text-decoration:underline}
-@media(max-width:900px){:root .kf-foot-in{grid-template-columns:1fr 1fr}}
-@media(max-width:560px){:root .kf-foot-in{grid-template-columns:1fr;gap:34px;padding:44px 20px 32px}}
+:root .kf-foot-nl p{margin:10px 0 0;font-size:13px;color:var(--soft)}
+:root .kf-foot-nl p a{color:inherit;text-decoration:underline}
+:root .kf-foot-nl .kf-foot-msg{font-size:15px;color:var(--ink)}
+:root .kf-foot-nl .kf-foot-msg.err{color:#b3261e}
+:root .kf-foot h3{margin:0 0 16px;font-family:inherit;font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+:root .kf-foot ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:17px;font-weight:500}
+:root .kf-foot li{margin:0;padding:0}
+
+/* El logo de la lupa a todo el ancho. El viewBox fija el alto y la animacion solo usa
+   transform: ni la carga del SVG ni el movimiento cambian el tamano de la pagina. */
+:root .kf-foot-w{display:block;width:100%;height:auto;aspect-ratio:800/425;overflow:visible;user-select:none;-webkit-user-select:none}
+:root .kf-foot-w use:not(.b){transition:transform .55s cubic-bezier(.2,1.3,.35,1)}
+:root .kf-foot-w.kf-pop use:not(.b){transform:translate(var(--x),var(--y)) rotate(var(--r))}
+@media(hover:hover) and (pointer:fine){:root .kf-foot-w:hover use:not(.b){transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){:root .kf-foot-w use:not(.b),:root .kf-foot-w:hover use:not(.b),:root .kf-foot-w.kf-pop use:not(.b){transform:none;transition:none}}
+
+:root .kf-foot-bar{padding-top:28px;padding-bottom:32px}
+:root .kf-foot .kf-foot-legal{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px;margin:0;font-size:15px}
+:root .kf-foot-linkbtn{background:none;border:0;padding:0;margin:0;font:inherit;cursor:pointer;text-align:left}
+:root .kf-foot .kf-foot-small{margin:12px 0 0;font-size:13px;color:var(--soft)}
 :root .kf-foot [hidden]{display:none}
+
+/* Paneles laterales cerrados (menu, filtros, favoritos): su sombra asomaba por los bordes sobre el fondo crema */
+.mob-drawer:not(.open),.filter-panel:not(.open),.fav-panel:not(.open){box-shadow:none}
+
+/* con sitio, la linea legal va en el hueco a la derecha del mango */
+@media(min-width:1001px){
+  :root .kf-foot-end{display:grid;max-width:1440px;margin:0 auto;padding-bottom:32px}
+  :root .kf-foot-end>div{grid-area:1/1}
+  :root .kf-foot-bar{align-self:end;padding-left:calc(20% + 16px);padding-bottom:16px;pointer-events:none}
+  :root .kf-foot-bar p>*{pointer-events:auto}
+}
+@media(max-width:1000px){
+  :root .kf-foot-in{grid-template-columns:repeat(3,minmax(0,1fr));padding-top:56px;padding-bottom:44px}
+  :root .kf-foot-lead{grid-column:1/-1}
+}
+@media(max-width:560px){
+  :root .kf-foot-in,:root .kf-foot-word,:root .kf-foot-bar{padding-left:20px;padding-right:20px}
+  :root .kf-foot-in{grid-template-columns:1fr 1fr;gap:36px 24px;padding-top:48px;padding-bottom:36px}
+  :root .kf-foot-in>.kf-foot-soc{grid-column:1/-1}
+  :root .kf-foot .kf-foot-soc ul{flex-direction:row;flex-wrap:wrap;gap:6px 28px}
+  :root .kf-foot-nl form{flex-direction:column}
+  :root .kf-foot ul{gap:6px}
+  :root .kf-foot li a,:root .kf-foot-legal a,:root .kf-foot-legal button{display:inline-block;padding:4px 0}
+  :root .kf-foot .kf-foot-legal{gap:4px 20px}
+}

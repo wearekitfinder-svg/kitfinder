@@ -52,9 +52,9 @@ test('every sitemap page links to /partners once per footer, and no footer links
   assert.deepStrictEqual(problems, []);
 });
 
-test('the Partners link sits in the Help column, after Contact', () => {
+test('the Partners link sits in the Company column', () => {
   const html = read('clubs', 'arsenal', 'index.html');
-  assert.match(html, /data-i18n="footer_help">Help<\/h3>\s*<ul>.*data-i18n="footer_contact">Contact<\/a><\/li><li><a href="\/partners" data-i18n="footer_partners">Partners<\/a><\/li><\/ul>/);
+  assert.match(html, /data-i18n="footer_company">Company<\/h3>\s*<ul>.*data-i18n="footer_price_index">Price Index<\/a><\/li><li><a href="\/partners" data-i18n="footer_partners">Partners<\/a><\/li>/);
 });
 
 test('the partners link is only in the footer, not in the main menu', () => {

@@ -154,6 +154,17 @@ function _kfLegalKey(key) { return !KF_TRANSLATE_LEGAL && /^(cookie_|(why|about|
       "size_woman": "Woman",
       "footer_blurb": "Kit Finder is a football shirt search engine. We aggregate listings from specialist vintage, retro and classic football shirt stores so you can find any kit in one search. From Premier League to Serie A, from 1960s classics to the latest releases.",
       "footer_copy": "© 2026 Kit Finder. Kit Finder may earn a commission if you buy through our links. This doesn’t change the price you pay. All trademarks belong to their respective owners.",
+      "footer_big": "Your next grail is one search",
+      "footer_big_em": "away.",
+      "footer_sub": "{shirts}+ football shirts from {stores}+ stores. Get the best stories in La Grada, our newsletter.",
+      "footer_join": "Join La Grada",
+      "footer_read": "Read La Grada",
+      "footer_company": "Company",
+      "footer_social": "Social",
+      "footer_price_index": "Price Index",
+      "footer_privacy_short": "Privacy",
+      "footer_terms_short": "Terms",
+      "footer_marks": "All trademarks belong to their respective owners.",
       "footer_aff_notice": "Kit Finder may earn a commission if you buy through our links. This doesn’t change the price you pay.",
       "marquee_text": "THE ULTIMATE FOOTBALL SHIRT SEARCH ENGINE — 100% ORIGINAL VINTAGE & RETRO KITS — 300+ SPECIALIST STORES — SEARCH BY PHOTO WITH AI — COMPARE PRICES ACROSS EVERY CLUB, ERA & SIZE — NO FAKES, NO REPLICAS — FREE TO USE, ALWAYS",
       "lsc_desc": "Long sleeve football shirts have been a staple on cold winter nights and rainy pitches for decades, from classic 1990s long-sleeve club jerseys to today's technical long sleeve kits. Browse long sleeve shirts from clubs and national teams alike, spanning vintage retro gems to the latest releases. Whether you're after an L/S classic or a modern long sleeve kit, find it here.",
@@ -417,7 +428,7 @@ function _kfLegalKey(key) { return !KF_TRANSLATE_LEGAL && /^(cookie_|(why|about|
       'landing_title_1': 'Find any',
       'landing_title_2': 'football shirt',
       'landing_title_3': 'in one search',
-      'landing_subtitle': 'Search over 350,000 vintage, retro & classic football shirts across 300+ specialist stores',
+      'landing_subtitle': 'Search over 360,000 vintage, retro & classic football shirts across 300+ specialist stores',
       // Football Giants
       'fg_title': 'Football Giants',
       'fg_subtitle': 'Browse vintage & retro football shirts from the world\'s greatest clubs — Barcelona, Real Madrid, Bayern Munich, Liverpool, Man United and more',
@@ -547,7 +558,7 @@ function _kfLegalKey(key) { return !KF_TRANSLATE_LEGAL && /^(cookie_|(why|about|
   var KF_INFO_PAGES = {};
 
   // ── Carga perezosa: cada idioma vive en lang/<codigo>.js ─────────────────────
-  var KF_LANG_VER = '22';
+  var KF_LANG_VER = '23';
   var _kfLangLoading = {};
   function kfLoadLanguage(code, cb) {
     if (code === 'en' || KF_TRANSLATIONS[code]) { if (cb) cb(); return; }

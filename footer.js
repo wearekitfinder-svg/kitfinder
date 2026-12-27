@@ -67,7 +67,30 @@
       });
   }
 
+  // Logo gigante. Con raton lo hace el :hover de footer.css. En tactil no hay
+  // hover: las letras se separan y vuelven UNA vez al entrar en pantalla, y otra si lo tocas.
+  function word(el) {
+    if (!window.matchMedia || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+    var busy = false;
+    var pop = function () {
+      if (busy) return;
+      busy = true;
+      el.classList.add('kf-pop');
+      setTimeout(function () { el.classList.remove('kf-pop'); }, 750);
+      setTimeout(function () { busy = false; }, 1300);
+    };
+    el.addEventListener('click', pop);
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (es) {
+      if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); pop(); }
+    }, { threshold: 0.8 });
+    io.observe(el);
+  }
+
   function init() {
+    document.querySelectorAll('.kf-foot-w').forEach(word);
+    document.querySelectorAll('.kf-foot-year').forEach(function (el) { el.textContent = new Date().getFullYear(); });
     document.querySelectorAll('.kf-foot-nl form').forEach(function (form) {
       form.addEventListener('submit', function (e) { e.preventDefault(); subscribe(form); });
     });

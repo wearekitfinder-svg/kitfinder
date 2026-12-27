@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Pie de pagina comun en todas las paginas publicas de la web.
 
-Pone el mismo pie (4 columnas: Follow us + newsletter, Explore, Help (con el enlace a /partners, la pagina de socios), Legal, y
-una barra con el copyright y el aviso de afiliados) en:
+Pie "gigante" (2026-12-27): titular + cifras + alta en La Grada, columnas Explore /
+Company / Social, el logo de la lupa a todo el ancho (images/logo-kf.svg, cada letra
+suelta: se separan al pasar el raton) y linea legal. Va en:
   index.html (sus 2 pies: portada y resultados), blog/, teams/, clubs/,
-  national/, leagues/, shirt-checker/ y partners/.
+  national/, leagues/, shirt-checker/, partners/, price-index/ y whats-my-shirt-worth/.
+  (los dos ultimos tambien lo piden desde su propio generador).
+Las cifras salen de site_figures.py (foto de D1), nunca a mano.
 Estilos en /footer.css y newsletter en /footer.js (misma lista que La Grada);
 «Cookie settings» llama a window.kfCookieSettings de /analytics.js.
 
@@ -17,37 +20,29 @@ hay que volver a pasar este script. Lo llama refresh_seo_content.py.
 
 Uso, desde la raiz del repo:  python scripts/gen_footer.py
 """
+import datetime
 import glob
 import os
 import re
 
+import site_figures
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FOOTER_CSS_V = "8"
-FOOTER_JS_V = "1"
+FOOTER_CSS_V = "9"
+FOOTER_JS_V = "2"
 ANALYTICS_V = "3"
-I18N_V = "21"
-DIRS = ["blog", "teams", "clubs", "national", "leagues", "shirt-checker", "partners"]
+I18N_V = "22"
+DIRS = ["blog", "teams", "clubs", "national", "leagues", "shirt-checker", "partners", "price-index", "whats-my-shirt-worth"]
 
-ICONS = {
-    "instagram": ('https://www.instagram.com/wearekitfinder/', 'Kit Finder on Instagram',
-                  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-                  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/>'
-                  '<circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>'),
-    "x": ('https://x.com/wearekitfinder', 'Kit Finder on X',
-          '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 '
-          '8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 '
-          '4.126H5.117z"/></svg>'),
-    "youtube": ('https://www.youtube.com/@KitFinder', 'Kit Finder on YouTube',
-                '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-                'stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/>'
-                '<path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg>'),
-    "tiktok": ('https://www.tiktok.com/@wearekitfinder', 'Kit Finder on TikTok',
-               '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
-               'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/>'
-               '<path d="M14 3c.4 2.6 2.3 4.4 5 4.6"/></svg>'),
-}
+SOCIAL = [("Instagram", "https://www.instagram.com/wearekitfinder/"),
+          ("TikTok", "https://www.tiktok.com/@wearekitfinder"),
+          ("YouTube", "https://www.youtube.com/@KitFinder")]
 
-
+# Logo: cada letra es una pieza de images/logo-kf.svg (800x425). id, centro x (el centro y es 150)
+# y hacia donde se va: x, y en unidades del dibujo y giro en grados. No se salen de la barra negra.
+LOGO = "/images/logo-kf.svg?v=1"
+LETTERS = [("K", 289, -9, -5, -7), ("I", 335, 2, 7, 5), ("T", 378, 7, -7, -5), ("F", 456, -8, 6, 5),
+           ("I2", 496, -1, -8, -3), ("N", 546, 1, 7, 4), ("D", 615, 4, -6, -6), ("E", 677, 6, 7, 6), ("R", 738, 6, -5, 6)]
 
 
 def link(href, key, text, info=None):
@@ -72,23 +67,32 @@ def explore_html():
     )
 
 
+def word_html():
+    out = "".join(f'<use href="{LOGO}#l-{i}" style="transform-origin:{cx}px 150px;--x:{x}px;--y:{y}px;--r:{r}deg"/>'
+                  for i, cx, x, y, r in LETTERS)
+    return (f'<div class="kf-foot-word" aria-hidden="true"><svg class="kf-foot-w" viewBox="0 0 800 425">'
+            f'<use class="b" href="{LOGO}#base"/>{out}</svg></div>')
+
+
 def footer_html(home):
     info = (lambda name: name) if home else (lambda name: None)
-    social = "".join(
-        f'<a href="{u}" target="_blank" rel="noopener noreferrer" aria-label="{lbl}">{svg}</a>'
-        for u, lbl, svg in ICONS.values())
+    legal = lambda href, key, text, name: link(href, key, text, info(name))[4:-5]   # sin <li>
     privacy_onclick = ' onclick="showInfo(\'privacy\',event)"' if home else ""
+    fig = site_figures.figures()
+    social = "".join(f'<li><a href="{u}" target="_blank" rel="noopener noreferrer">{n}</a></li>' for n, u in SOCIAL)
     return "\n".join([
         '<!-- kf-footer:start -->',
         '<footer class="kf-foot">',
         '  <div class="kf-foot-in">',
-        '    <div>',
-        '      <h3 data-i18n="footer_follow">Follow us</h3>',
-        f'      <div class="kf-foot-social">{social}</div>',
+        '    <div class="kf-foot-lead">',
+        '      <p class="kf-foot-h"><span data-i18n="footer_big">Your next grail is one search</span> '
+        '<em data-i18n="footer_big_em">away.</em></p>',
+        f'      <p class="kf-foot-sub"><span data-i18n="footer_sub" data-i18n-vars="shirts={fig["shirts"]};stores={fig["stores"]}">'
+        f'{fig["shirts"]:,}+ football shirts from {fig["stores"]}+ stores. Get the best stories in La Grada, our newsletter.</span> '
+        '<a href="/blog" data-i18n="footer_read">Read La Grada</a></p>',
         '      <div class="kf-foot-nl">',
-        '        <p class="kf-foot-nl-t">Newsletter · <a href="/blog">La Grada</a></p>',
         '        <form novalidate><input type="email" name="email" autocomplete="email" placeholder="Your email" aria-label="Your email" '
-        'data-i18n-attr="placeholder:footer_nl_ph;aria-label:footer_nl_ph"><button type="submit" data-i18n="nl_subscribe">Subscribe</button></form>',
+        'data-i18n-attr="placeholder:footer_nl_ph;aria-label:footer_nl_ph"><button type="submit" data-i18n="footer_join">Join La Grada</button></form>',
         '        <p class="kf-foot-msg" role="status" hidden></p>',
         f'        <p><span data-i18n="footer_nl_accept">By subscribing you accept our</span> <a href="/privacy"{privacy_onclick} '
         'data-i18n="footer_nl_privacy">Privacy policy</a>.</p>',
@@ -96,22 +100,30 @@ def footer_html(home):
         '    </div>',
         explore_html(),
         '    <div>',
-        '      <h3 data-i18n="footer_help">Help</h3>',
+        '      <h3 data-i18n="footer_company">Company</h3>',
         '      <ul>' + link("/about", "footer_about", "About", info("about")) + link("/why", "menu_why_kf", "Why Kit Finder?")
-        + link("/contact", "footer_contact", "Contact", info("contact"))
-        + link("/partners", "footer_partners", "Partners") + '</ul>',
+        + link("/price-index", "footer_price_index", "Price Index") + link("/partners", "footer_partners", "Partners")
+        + link("/contact", "footer_contact", "Contact", info("contact")) + '</ul>',
         '    </div>',
-        '    <div>',
-        '      <h3 data-i18n="footer_legal">Legal</h3>',
-        '      <ul>' + link("/privacy", "footer_privacy", "Privacy policy", info("privacy"))
-        + link("/terms", "footer_terms", "Terms of use", info("terms"))
-        + link("/affiliate", "footer_affiliate", "Affiliate disclosure", info("affiliate"))
-        + '<li><button type="button" class="kf-foot-linkbtn" onclick="window.kfCookieSettings&&kfCookieSettings(event)" '
-        'data-i18n="footer_cookie_settings">Cookie settings</button></li></ul>',
+        '    <div class="kf-foot-soc">',
+        '      <h3 data-i18n="footer_social">Social</h3>',
+        f'      <ul>{social}</ul>',
         '    </div>',
         '  </div>',
-        '  <div class="kf-foot-bar"><p data-i18n="footer_copy">© 2026 Kit Finder. Kit Finder may earn a commission if you buy '
-        'through our links. This doesn’t change the price you pay. All trademarks belong to their respective owners.</p></div>',
+        '  <div class="kf-foot-end">',
+        '  ' + word_html(),
+        '  <div class="kf-foot-bar">',
+        f'    <p class="kf-foot-legal"><span>© <span class="kf-foot-year">{datetime.date.today().year}</span> Kit Finder</span>'
+        + legal("/privacy", "footer_privacy_short", "Privacy", "privacy")
+        + legal("/terms", "footer_terms_short", "Terms", "terms")
+        + legal("/affiliate", "footer_affiliate", "Affiliate disclosure", "affiliate")
+        + '<button type="button" class="kf-foot-linkbtn" onclick="window.kfCookieSettings&&kfCookieSettings(event)" '
+        'data-i18n="footer_cookie_settings">Cookie settings</button></p>',
+        '    <p class="kf-foot-small"><span data-i18n="footer_aff_notice">Kit Finder may earn a commission if you buy '
+        'through our links. This doesn’t change the price you pay.</span> '
+        '<span data-i18n="footer_marks">All trademarks belong to their respective owners.</span></p>',
+        '  </div>',
+        '  </div>',
         '</footer>',
         '<!-- kf-footer:end -->',
     ])
@@ -157,6 +169,10 @@ def process(path, home):
 
 
 def main():
+    changed = site_figures.sync()   # portada, /why e idiomas, con la misma foto que /price-index
+    if changed:
+        print("Cifras actualizadas en:", ", ".join(changed))
+        print("  -> sube I18N_V aqui y KF_LANG_VER en i18n.js para que los navegadores cojan los textos nuevos")
     pages = [os.path.join(REPO, "index.html")]
     for d in DIRS:
         pages += sorted(glob.glob(os.path.join(REPO, d, "**", "index.html"), recursive=True))
