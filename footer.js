@@ -88,7 +88,20 @@
     io.observe(el);
   }
 
+  // La pelota de la lupa: al tocarla da 3 vueltas sobre su centro y va frenando
+  // (la transicion esta en footer.css). Si la tocas otra vez mientras gira, coge mas impulso.
+  function ball(hit) {
+    var b = hit.parentNode.querySelector('.kf-ball'), deg = 0;
+    hit.addEventListener('click', function (e) {
+      e.stopPropagation(); // en movil, tocar la pelota no separa tambien las letras
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+      deg += 1080;
+      b.style.transform = 'rotate(' + deg + 'deg)';
+    });
+  }
+
   function init() {
+    document.querySelectorAll('.kf-ball-hit').forEach(ball);
     document.querySelectorAll('.kf-foot-w').forEach(word);
     document.querySelectorAll('.kf-foot-year').forEach(function (el) { el.textContent = new Date().getFullYear(); });
     document.querySelectorAll('.kf-foot-nl form').forEach(function (form) {

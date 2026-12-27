@@ -28,13 +28,20 @@
 :root .kf-foot ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:17px;font-weight:500}
 :root .kf-foot li{margin:0;padding:0}
 
+:root .kf-foot .kf-foot-soc ul{flex-direction:row;flex-wrap:wrap;gap:8px}
+:root .kf-foot .kf-foot-soc a{display:flex;width:44px;height:44px;align-items:center;justify-content:center}
+:root .kf-foot .kf-foot-soc li:first-child a{margin-left:-8px}
+:root .kf-foot-soc svg{display:block}
+
 /* El logo de la lupa a todo el ancho. El viewBox fija el alto y la animacion solo usa
    transform: ni la carga del SVG ni el movimiento cambian el tamano de la pagina. */
 :root .kf-foot-w{display:block;width:100%;height:auto;aspect-ratio:800/425;overflow:visible;user-select:none;-webkit-user-select:none}
 :root .kf-foot-w use:not(.b){transition:transform .55s cubic-bezier(.2,1.3,.35,1)}
 :root .kf-foot-w.kf-pop use:not(.b){transform:translate(var(--x),var(--y)) rotate(var(--r))}
 @media(hover:hover) and (pointer:fine){:root .kf-foot-w:hover use:not(.b){transform:translate(var(--x),var(--y)) rotate(var(--r))}}
-@media(prefers-reduced-motion:reduce){:root .kf-foot-w use:not(.b),:root .kf-foot-w:hover use:not(.b),:root .kf-foot-w.kf-pop use:not(.b){transform:none;transition:none}}
+:root .kf-ball{transition:transform 2.4s cubic-bezier(.12,.7,.2,1)}
+:root .kf-ball-hit{cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media(prefers-reduced-motion:reduce){:root .kf-ball{transition:none}:root .kf-ball-hit{cursor:default}:root .kf-foot-w use:not(.b),:root .kf-foot-w:hover use:not(.b),:root .kf-foot-w.kf-pop use:not(.b){transform:none;transition:none}}
 
 :root .kf-foot-bar{padding-top:28px;padding-bottom:32px}
 :root .kf-foot .kf-foot-legal{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px;margin:0;font-size:15px}
@@ -60,9 +67,8 @@
   :root .kf-foot-in,:root .kf-foot-word,:root .kf-foot-bar{padding-left:20px;padding-right:20px}
   :root .kf-foot-in{grid-template-columns:1fr 1fr;gap:36px 24px;padding-top:48px;padding-bottom:36px}
   :root .kf-foot-in>.kf-foot-soc{grid-column:1/-1}
-  :root .kf-foot .kf-foot-soc ul{flex-direction:row;flex-wrap:wrap;gap:6px 28px}
   :root .kf-foot-nl form{flex-direction:column}
   :root .kf-foot ul{gap:6px}
-  :root .kf-foot li a,:root .kf-foot-legal a,:root .kf-foot-legal button{display:inline-block;padding:4px 0}
+  :root .kf-foot li a:not([aria-label]),:root .kf-foot-legal a,:root .kf-foot-legal button{display:inline-block;padding:4px 0}
   :root .kf-foot .kf-foot-legal{gap:4px 20px}
 }
