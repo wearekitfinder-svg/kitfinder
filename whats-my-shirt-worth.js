@@ -112,7 +112,6 @@
     if ($('swBtn').disabled) { lastRequest++; idle(); }
     drawSeasons(); drawTypes();
     $('swTeamX').hidden = !$('swTeam').value;
-    $('swLeague').textContent = team ? team.league : '';
     $('swSeasonX').hidden = !season;
     $('swTypeX').hidden = !type;
     drawDecades();
