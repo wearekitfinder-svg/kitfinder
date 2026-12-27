@@ -13,6 +13,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var teams = null, team = null, season = 0, type = '', decade = 0;
   var options = [], active = -1, lastRequest = 0;
+  var CHEVRON = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
 
   function money(eur) {
     return currentCountry.symbol + Math.round(eur * getDisplayRate(currentCountry.currency)).toLocaleString('en-US');
@@ -22,8 +23,8 @@
   function getJson(path) {
     return fetch(API + path).then(function (r) { if (!r.ok) throw new Error(path); return r.json(); });
   }
-  // Clubs play in "2014/15"; national teams are known by one year ("2014").
-  function seasonName(y) { return team && team.national ? String(y) : y + '/' + String(y + 1).slice(-2); }
+  // Clubs play in "2014/2015", as in Advanced Search; national teams are known by one year ("2014").
+  function seasonName(y) { return team && team.national ? String(y) : y + '/' + (y + 1); }
 
   // ---- drop-downs (season and type); one open at a time
   var menus = [['swSeason', 'swSeasonPanel'], ['swType', 'swTypePanel']];
@@ -41,36 +42,65 @@
   // pointerdown, not click: picking a decade redraws the list under the pointer
   document.addEventListener('pointerdown', function (e) { if (!e.target.closest('.sw-field')) toggle('', false); });
 
-  function button(text, on, pick) {
+  function button(text, pick) {
     var b = document.createElement('button');
-    b.type = 'button'; b.textContent = text; b.setAttribute('aria-pressed', String(on));
+    b.type = 'button'; b.textContent = text;
     b.addEventListener('click', pick);
     return b;
   }
+  // Same picker as Advanced Search: decades on the left, that decade's seasons on the right.
   var now = new Date(), lastYear = now.getMonth() >= 5 ? now.getFullYear() : now.getFullYear() - 1;
   function drawSeasons() {
     var d, y, left = $('swDecades'), right = $('swYears');
     left.textContent = ''; right.textContent = '';
     for (d = Math.floor(lastYear / 10) * 10; d >= 1970; d -= 10) {
-      (function (d) { left.appendChild(button(d + 's', d === decade, function () { decade = d; drawSeasons(); right.scrollTop = 0; right.firstChild.focus({ preventScroll: true }); })); })(d);
+      (function (d) {
+        var b = button(d + 's', function () { decade = decade === d ? 0 : d; drawSeasons(); $('swDecades').querySelector('[data-d="' + d + '"]').focus(); });
+        b.dataset.d = d; b.setAttribute('aria-expanded', String(d === decade)); b.insertAdjacentHTML('beforeend', CHEVRON);
+        left.appendChild(b);
+      })(d);
     }
     right.hidden = !decade;
+    $('swSeasonPanel').classList.toggle('wide', !!decade);
     for (y = Math.min(decade + 9, lastYear); decade && y >= decade; y--) {
       (function (y) {
-        right.appendChild(button(seasonName(y), y === season, function () { season = y; drawSeasons(); toggle('swSeason', false); $('swSeason').focus(); }));
+        var b = button(seasonName(y), function () { season = season === y ? 0 : y; changed(); toggle('swSeason', false); $('swSeason').focus(); });
+        b.setAttribute('aria-pressed', String(y === season));
+        right.appendChild(b);
       })(y);
     }
-    $('swSeasonText').textContent = season ? seasonName(season) : 'Pick one';
+    $('swSeasonText').textContent = season ? seasonName(season) : 'Any season';
   }
-  drawSeasons();
-  [].forEach.call($('swTypePanel').children, function (b) {
-    b.setAttribute('aria-pressed', String(b.dataset.value === type));
-    b.addEventListener('click', function () {
-      type = b.dataset.value;
-      [].forEach.call($('swTypePanel').children, function (o) { o.setAttribute('aria-pressed', String(o === b)); });
-      $('swTypeText').textContent = b.textContent;
-      toggle('swType', false); $('swType').focus();
+  function drawTypes() {
+    [].forEach.call($('swTypePanel').children, function (b) {
+      var on = b.dataset.value === type;
+      b.setAttribute('aria-pressed', String(on));
+      if (on) $('swTypeText').textContent = b.textContent;
     });
+  }
+  [].forEach.call($('swTypePanel').children, function (b) {
+    b.addEventListener('click', function () { type = b.dataset.value; changed(); toggle('swType', false); $('swType').focus(); });
+  });
+
+  // ---- after any change: redraw, show the X of the filled fields, start loading
+  function changed() {
+    // A change while a price is loading cancels it, so it can't show under the wrong name.
+    if ($('swBtn').disabled) { lastRequest++; idle(); }
+    drawSeasons(); drawTypes();
+    $('swTeamX').hidden = !$('swTeam').value;
+    $('swSeasonX').hidden = !season;
+    $('swTypeX').hidden = !type;
+    if (team && season) lookUp();
+  }
+  function clearTeam() { team = null; $('swTeam').value = ''; closeList(); }
+  $('swTeamX').addEventListener('click', function () { clearTeam(); changed(); $('swTeam').focus(); });
+  $('swSeasonX').addEventListener('click', function () { season = decade = 0; toggle('', false); changed(); $('swSeason').focus(); });
+  $('swTypeX').addEventListener('click', function () { type = ''; toggle('', false); changed(); $('swType').focus(); });
+  $('swClear').addEventListener('click', function () {
+    lastRequest++;
+    clearTeam(); season = decade = 0; type = ''; toggle('', false); changed(); idle();
+    $('swResult').hidden = true;
+    $('swTeam').focus();
   });
 
   // ---- team picker (same /teams list as Advanced Search)
@@ -111,9 +141,9 @@
       $('swTeam').setAttribute('aria-expanded', 'true');
     }, function () { say('We could not load the teams. Check your connection and try again.'); });
   }
-  function pick(t) { team = t; $('swTeam').value = t.name; closeList(); drawSeasons(); }
+  function pick(t) { team = t; $('swTeam').value = t.name; closeList(); changed(); }
   $('swTeam').addEventListener('focus', function () { toggle('', false); loadTeams(); });
-  $('swTeam').addEventListener('input', function () { team = null; showList(); });
+  $('swTeam').addEventListener('input', function () { team = null; changed(); showList(); });
   $('swTeam').addEventListener('blur', closeList);
   $('swTeam').addEventListener('keydown', function (e) {
     if ($('swList').hidden || !options.length) return;
@@ -143,24 +173,44 @@
     return fits.map(function (p, i) { return { p: p, k: score(p) * 1000 + Math.abs(i - fits.length / 2) }; })
       .sort(function (a, b) { return a.k - b.k; }).slice(0, 8).map(function (x) { return x.p; });
   }
-  function showPhoto(id, list, version, label) {
-    var img = $('swImg'), p = list.shift();
-    if (id !== lastRequest || !p) return;
-    img.onerror = function () { showPhoto(id, list, version, label); };
-    img.onload = function () {
-      if (id !== lastRequest) return;
-      img.alt = label;
-      $('swCap').textContent = (type ? '' : TYPES[version].charAt(0).toUpperCase() + TYPES[version].slice(1) + ' shirt. ') +
-        'Photo: ' + p.store + (/(^|\.)ebay\./.test(p.url) ? ' on eBay' : '');
-      $('swPhoto').hidden = false;
-    };
-    img.referrerPolicy = 'no-referrer-when-downgrade';
-    img.src = p.image;
+  // Resolves with the first photo that loads, or null. A slow or broken one does not
+  // hold up the rest: the next candidate starts on error or after 900 ms.
+  function firstPhoto(list) {
+    return new Promise(function (done) {
+      var next = 0, failed = 0, timer;
+      function start() {
+        clearTimeout(timer);
+        if (next >= list.length) return;
+        var p = list[next++], img = new Image();
+        img.referrerPolicy = 'no-referrer-when-downgrade';
+        img.onload = function () { clearTimeout(timer); done(p); };
+        img.onerror = function () { if (++failed === list.length) done(null); else start(); };
+        img.src = p.image;
+        timer = setTimeout(start, 900);
+      }
+      if (!list.length) done(null); else start();
+    });
   }
-  function loadPhoto(id, version, label) {
-    getJson('/shirt-check?' + new URLSearchParams({ mode: 'list', team: team.id, season: season, version: version }))
-      .then(function (d) { showPhoto(id, photoCandidates(d.products, season, version), version, label); })
-      .catch(function () { /* the price still stands without a photo */ });
+
+  // ---- price and photo of the current choice. Starts as soon as team and season are
+  // picked, so both are usually ready when the button is pressed. One request per choice.
+  var found = {};
+  function lookUp() {
+    var key = [team.id, season, type].join('|'), version = type || 'Local', year = season;
+    if (!found[key]) {
+      var q = { team: team.id, season: season };
+      if (type) q.version = type;
+      var price = getJson('/price-check?' + new URLSearchParams(q));
+      var photo = getJson('/shirt-check?' + new URLSearchParams({ mode: 'list', team: team.id, season: season, version: version }))
+        .then(function (d) { return firstPhoto(photoCandidates(d.products, year, version)); })
+        .catch(function () { return null; });
+      price.catch(function () { delete found[key]; });
+      found[key] = { price: price, photo: photo };
+    }
+    return found[key];
+  }
+  function atMost(ms, promise) {
+    return Promise.race([promise, new Promise(function (done) { setTimeout(done, ms, null); })]);
   }
 
   // ---- result
@@ -190,28 +240,42 @@
     $('swBase').textContent = d.count.toLocaleString('en-US') + ' listings in ' + d.stores + ' shops';
     $('swPrice').hidden = false; $('swLinks').hidden = false;
   }
+  function showPhoto(p) {
+    $('swPhoto').hidden = !p;
+    if (!p) return;
+    var version = type || 'Local', name = TYPES[version];
+    $('swImg').referrerPolicy = 'no-referrer-when-downgrade';
+    $('swImg').src = p.image;
+    $('swImg').alt = describe(version);
+    $('swCap').textContent = (type ? '' : name.charAt(0).toUpperCase() + name.slice(1) + ' shirt. ') +
+      'Photo: ' + p.store + (/(^|\.)ebay\./.test(p.url) ? ' on eBay' : '');
+  }
+  function idle() { $('swBtn').disabled = false; $('swBtn').textContent = 'Check the price'; }
   $('swForm').addEventListener('submit', function (e) {
     e.preventDefault();
     toggle('', false);
     var id = ++lastRequest;
-    $('swPhoto').hidden = true;
-    if (!team) { say('Start typing your team, then pick it from the list.'); $('swTeam').focus(); return; }
-    if (!season) { say('Pick the season your shirt is from.'); $('swSeason').focus(); return; }
-    var q = new URLSearchParams({ team: team.id, season: season });
-    if (type) q.set('version', type);
+    if (!team || !season) {
+      $('swPhoto').hidden = true;
+      say(team ? 'Pick the season your shirt is from.' : 'Start typing your team, then pick it from the list.');
+      $(team ? 'swSeason' : 'swTeam').focus();
+      return;
+    }
     $('swBtn').disabled = true; $('swBtn').textContent = 'Checking…';
-    loadPhoto(id, type || 'Local', describe(type || 'Local'));
-    getJson('/price-check?' + q)
-      .then(function (d) {
+    var get = lookUp();
+    // Price and photo appear together. If no photo is ready in 5 s, the price goes alone.
+    Promise.all([get.price, atMost(5000, get.photo)])
+      .then(function (r) {
         if (id !== lastRequest) return;
-        show(d);
-        track('shirt_worth', { team: d.team, season: season, version: type || 'any', enough: d.enough ? 1 : 0 });
+        show(r[0]); showPhoto(r[1]);
+        track('shirt_worth', { team: r[0].team, season: season, version: type || 'any', enough: r[0].enough ? 1 : 0 });
       })
-      .catch(function () { if (id === lastRequest) say('Something went wrong. Please try again.'); })
+      .catch(function () { if (id === lastRequest) { $('swPhoto').hidden = true; say('Something went wrong. Please try again.'); } })
       .then(function () {
         if (id !== lastRequest) return;
-        $('swBtn').disabled = false; $('swBtn').textContent = 'Check the price';
+        idle();
         $('swResult').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       });
   });
+  changed();
 })();

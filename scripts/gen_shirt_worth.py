@@ -44,6 +44,8 @@ def page(D):
           "publisher": {"@type": "Organization", "name": "Kit Finder", "url": "https://wearekitfinder.com"}}
     chev = ('<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" '
             'aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>')
+    cross = ('<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" '
+             'stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>')
     types = "".join(f'<button type="button" data-value="{v}">{t}</button>' for v, t in (
         ("", "Any type"), ("Local", "Home"), ("Visitante", "Away"), ("Tercera", "Third"), ("Cuarta", "Fourth"),
         ("Portero", "Goalkeeper")))
@@ -67,11 +69,11 @@ def page(D):
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet"/>
 <link rel="icon" href="/images/favicon.png"/>
-<link rel="stylesheet" href="/whats-my-shirt-worth.css?v=2"/>
+<link rel="stylesheet" href="/whats-my-shirt-worth.css?v=3"/>
 <script src="/analytics.js?v=3" defer></script>
 <script src="/i18n.js?v=21" defer></script>
 <script src="/currency.js?v=1" defer></script>
-<script src="/whats-my-shirt-worth.js?v=2" defer></script>
+<script src="/whats-my-shirt-worth.js?v=3" defer></script>
 </head>
 <body>
 <main class="sw-page">
@@ -81,20 +83,21 @@ def page(D):
     <form class="sw-form" id="swForm" novalidate>
       <div class="sw-field">
         <label for="swTeam">Team</label>
-        <input class="sw-box" id="swTeam" type="text" placeholder="Arsenal, Brazil, Parma…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="swList" aria-autocomplete="list"/>
+        <input class="sw-box" id="swTeam" type="text" placeholder="Arsenal, Brazil, Parma…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="swList" aria-autocomplete="list"/><button class="sw-x" id="swTeamX" type="button" aria-label="Clear team" hidden>{cross}</button>
         <ul class="sw-panel" id="swList" role="listbox" aria-label="Teams" hidden></ul>
       </div>
       <div class="sw-field">
         <span class="sw-label" id="swSeasonLabel">Season</span>
-        <button class="sw-box" id="swSeason" type="button" aria-labelledby="swSeasonLabel swSeasonText" aria-expanded="false" aria-controls="swSeasonPanel"><span id="swSeasonText">Pick one</span>{chev}</button>
+        <button class="sw-box" id="swSeason" type="button" aria-labelledby="swSeasonLabel swSeasonText" aria-expanded="false" aria-controls="swSeasonPanel"><span id="swSeasonText">Any season</span>{chev}</button><button class="sw-x" id="swSeasonX" type="button" aria-label="Clear season" hidden>{cross}</button>
         <div class="sw-panel sw-seasons" id="swSeasonPanel" hidden><div id="swDecades"></div><div id="swYears" hidden></div></div>
       </div>
       <div class="sw-field">
         <span class="sw-label" id="swTypeLabel">Type</span>
-        <button class="sw-box" id="swType" type="button" aria-labelledby="swTypeLabel swTypeText" aria-expanded="false" aria-controls="swTypePanel"><span id="swTypeText">Any type</span>{chev}</button>
+        <button class="sw-box" id="swType" type="button" aria-labelledby="swTypeLabel swTypeText" aria-expanded="false" aria-controls="swTypePanel"><span id="swTypeText">Any type</span>{chev}</button><button class="sw-x" id="swTypeX" type="button" aria-label="Clear type" hidden>{cross}</button>
         <div class="sw-panel" id="swTypePanel" hidden>{types}</div>
       </div>
       <button class="sw-btn" id="swBtn" type="submit">Check the price</button>
+      <button class="sw-clear" id="swClear" type="button">Clear all</button>
     </form>
     <section class="sw-result" id="swResult" aria-live="polite" hidden>
       <div class="sw-main">
