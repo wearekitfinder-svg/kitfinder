@@ -2,8 +2,8 @@
 """Pie de pagina comun en todas las paginas publicas de la web.
 
 Pie "gigante" (2026-12-27): titular + cifras + alta en La Grada, columnas Explore /
-Company / Social, el logo de la lupa a todo el ancho (images/logo-kf.svg, cada letra
-suelta: se separan al pasar el raton) y linea legal. Va en:
+Company / Social con el logo de la lupa debajo (images/logo-kf.svg por piezas: el raton
+corta las letras y hace girar la pelota, ver footer.js) y linea legal. Va en:
   index.html (sus 2 pies: portada y resultados), blog/, teams/, clubs/,
   national/, leagues/, shirt-checker/, partners/, price-index/ y whats-my-shirt-worth/.
   (los dos ultimos tambien lo piden desde su propio generador).
@@ -28,8 +28,8 @@ import re
 import site_figures
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FOOTER_CSS_V = "10"
-FOOTER_JS_V = "3"
+FOOTER_CSS_V = "11"
+FOOTER_JS_V = "4"
 ANALYTICS_V = "3"
 I18N_V = "22"
 DIRS = ["blog", "teams", "clubs", "national", "leagues", "shirt-checker", "partners", "price-index", "whats-my-shirt-worth"]
@@ -44,11 +44,11 @@ SOCIAL = [
      "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"),
 ]
 
-# Logo: cada letra es una pieza de images/logo-kf.svg (800x425). id, centro x (el centro y es 150)
-# y hacia donde se va: x, y en unidades del dibujo y giro en grados. No se salen de la barra negra.
+# Logo: cada letra es una pieza de images/logo-kf.svg (800x425): id, borde izquierdo y derecho
+# (todas van de y=78 a y=222). footer.js usa esa caja para saber por donde la corta el raton.
 LOGO = "/images/logo-kf.svg?v=2"
-LETTERS = [("K", 289, -9, -5, -7), ("I", 335, 2, 7, 5), ("T", 378, 7, -7, -5), ("F", 456, -8, 6, 5),
-           ("I2", 496, -1, -8, -3), ("N", 546, 1, 7, 4), ("D", 615, 4, -6, -6), ("E", 677, 6, 7, 6), ("R", 738, 6, -5, 6)]
+LETTERS = [("K", 262, 317.5), ("I", 326.5, 343.5), ("T", 353, 403.5), ("F", 433.5, 478.5), ("I2", 488, 505),
+           ("N", 518.5, 574.5), ("D", 588, 641.5), ("E", 655, 700), ("R", 710.5, 766)]
 
 
 def link(href, key, text, info=None):
@@ -73,14 +73,12 @@ def explore_html():
     )
 
 
-def word_html():
-    out = "".join(f'<use href="{LOGO}#l-{i}" style="transform-origin:{cx}px 150px;--x:{x}px;--y:{y}px;--r:{r}deg"/>'
-                  for i, cx, x, y, r in LETTERS)
-    return (f'<div class="kf-foot-word" aria-hidden="true"><svg class="kf-foot-w" viewBox="0 0 800 425">'
-            f'<use class="b" href="{LOGO}#base"/>{out}'
-            # la pelota gira al tocarla (footer.js); el circulo transparente es la zona que se toca
-            f'<g transform="translate(133.7 129.3) scale(1 .972)"><use class="b kf-ball" href="{LOGO}#ball"/>'
-            f'<circle class="kf-ball-hit" r="86" fill="transparent"/></g></svg></div>')
+def logo_html():
+    out = "".join(f'<use class="kf-l" href="{LOGO}#l-{i}" data-x="{x0} {x1}"/>' for i, x0, x1 in LETTERS)
+    return (f'<svg class="kf-foot-logo" viewBox="0 0 800 425" aria-hidden="true"><use href="{LOGO}#base"/>{out}'
+            # la pelota gira al pasar por encima; el circulo transparente es la zona sensible
+            f'<g transform="translate(133.7 129.3) scale(1 .972)"><use class="kf-ball" href="{LOGO}#ball"/>'
+            f'<circle class="kf-ball-hit" r="112" fill="transparent"/></g></svg>')
 
 
 def footer_html(home):
@@ -119,10 +117,9 @@ def footer_html(home):
         '    <div class="kf-foot-soc">',
         '      <h3 data-i18n="footer_social">Social</h3>',
         f'      <ul>{social}</ul>',
+        '      ' + logo_html(),
         '    </div>',
         '  </div>',
-        '  <div class="kf-foot-end">',
-        '  ' + word_html(),
         '  <div class="kf-foot-bar">',
         f'    <p class="kf-foot-legal"><span>© <span class="kf-foot-year">{datetime.date.today().year}</span> Kit Finder</span>'
         + legal("/privacy", "footer_privacy_short", "Privacy", "privacy")
@@ -133,7 +130,6 @@ def footer_html(home):
         '    <p class="kf-foot-small"><span data-i18n="footer_aff_notice">Kit Finder may earn a commission if you buy '
         'through our links. This doesn’t change the price you pay.</span> '
         '<span data-i18n="footer_marks">All trademarks belong to their respective owners.</span></p>',
-        '  </div>',
         '  </div>',
         '</footer>',
         '<!-- kf-footer:end -->',
