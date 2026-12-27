@@ -25,7 +25,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOOTER_CSS_V = "8"
 FOOTER_JS_V = "1"
 ANALYTICS_V = "3"
-I18N_V = "20"
+I18N_V = "21"
 DIRS = ["blog", "teams", "clubs", "national", "leagues", "shirt-checker", "partners"]
 
 ICONS = {

@@ -1,34 +1,86 @@
 /* Kit Finder - /whats-my-shirt-worth
-   Asks the Worker's /price-check for the typical ASKING price of one shirt
+   Price: the Worker's /price-check, typical ASKING price of one shirt
    (kitfinder-search/src/price_check.ts: at least 12 listings from 3 shops, or
-   no number). Currency: fmtPrice() and kf_country come from /currency.js. */
+   no number). Photo: one of the same shirts from /shirt-check.
+   Currency: getDisplayRate() and currentCountry come from /currency.js. */
 (function () {
   var API = 'https://kitfinder-search.wearekitfinder.workers.dev';
   var TYPES = { Local: 'home', Visitante: 'away', Tercera: 'third', Cuarta: 'fourth', Portero: 'goalkeeper' };
+  // Not a fair picture of the shirt: kids' cuts, special shirts, kits with shorts.
+  var NOT_PLAIN = /\b(boys?|girls?|kids?|youth|juniors?|infants?|years?|yrs|enfant|femme|wom[ae]n'?s?|ladies|full kit|shorts?|match[\s-]?(worn|issued?)|player[\s-]?issue|signed|framed|remake|reissue|retro|training|jacket|polo)\b(?!\s*sleeve)/i;
+  // This shop blocks its photos on other sites.
+  var NO_PHOTOS = ['VintageSportsFashion'];
   var $ = function (id) { return document.getElementById(id); };
-  var teams = null, team = null, options = [], active = -1, lastRequest = 0;
+  var teams = null, team = null, season = 0, type = '', decade = 0;
+  var options = [], active = -1, lastRequest = 0;
 
   function money(eur) {
-    var n = eur * getDisplayRate(currentCountry.currency);
-    return currentCountry.symbol + Math.round(n).toLocaleString('en-US');
+    return currentCountry.symbol + Math.round(eur * getDisplayRate(currentCountry.currency)).toLocaleString('en-US');
   }
   function track(name, params) { if (typeof window.kfTrack === 'function') window.kfTrack(name, params); }
   function plain(s) { return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function getJson(path) {
+    return fetch(API + path).then(function (r) { if (!r.ok) throw new Error(path); return r.json(); });
+  }
+  // Clubs play in "2014/15"; national teams are known by one year ("2014").
+  function seasonName(y) { return team && team.national ? String(y) : y + '/' + String(y + 1).slice(-2); }
 
-  // ---- season list: "1998/99" -> 1998
-  (function () {
-    var now = new Date(), y = now.getMonth() >= 5 ? now.getFullYear() : now.getFullYear() - 1, html = '';
-    for (; y >= 1970; y--) html += '<option value="' + y + '">' + y + '/' + String(y + 1).slice(-2) + '</option>';
-    $('swSeason').insertAdjacentHTML('beforeend', html);
-  })();
+  // ---- drop-downs (season and type); one open at a time
+  var menus = [['swSeason', 'swSeasonPanel'], ['swType', 'swTypePanel']];
+  function toggle(btn, open) {
+    menus.forEach(function (m) {
+      var on = m[0] === btn && open;
+      $(m[1]).hidden = !on;
+      $(m[0]).setAttribute('aria-expanded', String(on));
+    });
+  }
+  menus.forEach(function (m) {
+    $(m[0]).addEventListener('click', function () { toggle(m[0], $(m[1]).hidden); });
+    $(m[1]).addEventListener('keydown', function (e) { if (e.key === 'Escape') { toggle(m[0], false); $(m[0]).focus(); } });
+  });
+  // pointerdown, not click: picking a decade redraws the list under the pointer
+  document.addEventListener('pointerdown', function (e) { if (!e.target.closest('.sw-field')) toggle('', false); });
+
+  function button(text, on, pick) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = text; b.setAttribute('aria-pressed', String(on));
+    b.addEventListener('click', pick);
+    return b;
+  }
+  var now = new Date(), lastYear = now.getMonth() >= 5 ? now.getFullYear() : now.getFullYear() - 1;
+  function drawSeasons() {
+    var d, y, left = $('swDecades'), right = $('swYears');
+    left.textContent = ''; right.textContent = '';
+    for (d = Math.floor(lastYear / 10) * 10; d >= 1970; d -= 10) {
+      (function (d) { left.appendChild(button(d + 's', d === decade, function () { decade = d; drawSeasons(); right.scrollTop = 0; right.firstChild.focus({ preventScroll: true }); })); })(d);
+    }
+    right.hidden = !decade;
+    for (y = Math.min(decade + 9, lastYear); decade && y >= decade; y--) {
+      (function (y) {
+        right.appendChild(button(seasonName(y), y === season, function () { season = y; drawSeasons(); toggle('swSeason', false); $('swSeason').focus(); }));
+      })(y);
+    }
+    $('swSeasonText').textContent = season ? seasonName(season) : 'Pick one';
+  }
+  drawSeasons();
+  [].forEach.call($('swTypePanel').children, function (b) {
+    b.setAttribute('aria-pressed', String(b.dataset.value === type));
+    b.addEventListener('click', function () {
+      type = b.dataset.value;
+      [].forEach.call($('swTypePanel').children, function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      $('swTypeText').textContent = b.textContent;
+      toggle('swType', false); $('swType').focus();
+    });
+  });
 
   // ---- team picker (same /teams list as Advanced Search)
   function loadTeams() {
     if (!teams) {
-      teams = fetch(API + '/teams').then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
-        .then(function (d) {
-          return d.teams.map(function (t) { return { id: t.id, name: t.name, find: [t.name].concat(t.aliases || []).map(plain) }; });
+      teams = getJson('/teams').then(function (d) {
+        return d.teams.map(function (t) {
+          return { id: t.id, name: t.name, national: t.type === 'seleccion', find: [t.name].concat(t.aliases || []).map(plain) };
         });
+      });
       teams.catch(function () { teams = null; });
     }
     return teams;
@@ -59,8 +111,8 @@
       $('swTeam').setAttribute('aria-expanded', 'true');
     }, function () { say('We could not load the teams. Check your connection and try again.'); });
   }
-  function pick(t) { team = t; $('swTeam').value = t.name; closeList(); }
-  $('swTeam').addEventListener('focus', loadTeams);
+  function pick(t) { team = t; $('swTeam').value = t.name; closeList(); drawSeasons(); }
+  $('swTeam').addEventListener('focus', function () { toggle('', false); loadTeams(); });
   $('swTeam').addEventListener('input', function () { team = null; showList(); });
   $('swTeam').addEventListener('blur', closeList);
   $('swTeam').addEventListener('keydown', function (e) {
@@ -74,52 +126,81 @@
     $('swTeam').setAttribute('aria-activedescendant', 'swOpt' + active);
   });
 
+  // ---- photo: a plain adult shirt of that team, season and type
+  function photoCandidates(products, year, version) {
+    var fits = products.filter(function (p) {
+      return p.image && String(p.season || '').trim().slice(0, 4) === String(year) && p.version === version &&
+        !NOT_PLAIN.test(p.name) && NO_PHOTOS.indexOf(p.store) === -1 &&
+        !(p.sizes || []).some(function (s) { return /^(kids|woman)$/i.test(s); });
+    });
+    // Classic Football Shirts shoots every shirt flat on white: clearest first.
+    var score = function (p) { return p.store === 'Classic Football Shirts' ? 0 : /(^|\.)ebay\./.test(p.url) ? 2 : 1; };
+    return fits.map(function (p, i) { return { p: p, k: score(p) * 1000 + i }; })
+      .sort(function (a, b) { return a.k - b.k; }).slice(0, 8).map(function (x) { return x.p; });
+  }
+  function showPhoto(id, list, version, label) {
+    var img = $('swImg'), p = list.shift();
+    if (id !== lastRequest || !p) return;
+    img.onerror = function () { showPhoto(id, list, version, label); };
+    img.onload = function () {
+      if (id !== lastRequest) return;
+      img.alt = label;
+      $('swCap').textContent = (type ? '' : TYPES[version].charAt(0).toUpperCase() + TYPES[version].slice(1) + ' shirt. ') +
+        'Photo: ' + p.store + (/(^|\.)ebay\./.test(p.url) ? ' on eBay' : '');
+      $('swPhoto').hidden = false;
+    };
+    img.referrerPolicy = 'no-referrer-when-downgrade';
+    img.src = p.image;
+  }
+  function loadPhoto(id, version, label) {
+    getJson('/shirt-check?' + new URLSearchParams({ mode: 'list', team: team.id, season: season, version: version }))
+      .then(function (d) { showPhoto(id, photoCandidates(d.products, season, version), version, label); })
+      .catch(function () { /* the price still stands without a photo */ });
+  }
+
   // ---- result
-  function say(text) {
+  function say(text, what) {
     $('swResult').hidden = false; $('swPrice').hidden = true; $('swLinks').hidden = true;
+    $('swWhat').textContent = what || ''; $('swWhat').hidden = !what;
     $('swMsg').textContent = text;
   }
-  function describe(name, season, version, size) {
-    var s = name + ' ' + season + '/' + String(season + 1).slice(-2) + ' ' + (version ? TYPES[version] + ' ' : '') + 'shirt';
-    return size === 'Kids' ? s + ", kids' sizes" : size === 'Woman' ? s + ", women's sizes" : size ? s + ', size ' + size : s;
+  function describe(version) {
+    return team.name + ' ' + seasonName(season) + ' ' + (version ? TYPES[version] + ' ' : '') + 'shirt';
   }
-  function show(d, version, size) {
-    var q = new URLSearchParams({ team: team.id, season: d.season });
-    if (version) q.set('version', version);
-    if (size) q.set('size', size);
+  function show(d) {
+    var q = new URLSearchParams({ team: team.id, season: season });
+    if (type) q.set('version', type);
     $('swSee').href = '/shirt-checker?' + q;
     if (!d.enough) {
-      say('Not enough shirts listed to give you an honest price for the ' + describe(d.team, d.season, version, size) +
-        '. We need at least 12 comparable listings from 3 different shops.');
+      say('Too few listed to give you an honest price.', describe(type));
       $('swLinks').hidden = false;
       return;
     }
-    var note = '';
-    if (version && !d.used.version) note = 'There are too few ' + TYPES[version] + ' shirts listed, so this covers every type from that season.';
-    else if (size && !d.used.size) note = 'There are too few in size ' + size + ', so this covers every adult size.';
-    $('swWhat').textContent = describe(d.team, d.season, d.used.version ? version : '', d.used.size ? size : '');
-    $('swMedian').textContent = money(d.median);
-    $('swRange').textContent = money(d.low) + ' to ' + money(d.high);
+    say(type && !d.used.version ? 'Too few ' + TYPES[type] + ' shirts listed, so this price covers every type.' : '', describe(d.used.version ? type : ''));
+    var at = d.high > d.low ? (d.median - d.low) / (d.high - d.low) * 100 : 50;
+    $('swMedian').textContent = $('swPinText').textContent = money(d.median);
+    $('swLow').textContent = money(d.low); $('swHigh').textContent = money(d.high);
+    $('swPin').style.left = Math.min(98, Math.max(2, at)) + '%';
+    $('swBar').setAttribute('aria-label', 'Half of the prices are between ' + money(d.low) + ' and ' + money(d.high) + '. The typical one is ' + money(d.median) + '.');
     $('swBase').textContent = d.count.toLocaleString('en-US') + ' listings in ' + d.stores + ' shops';
-    $('swMsg').textContent = note;
-    $('swResult').hidden = false; $('swPrice').hidden = false; $('swLinks').hidden = false;
+    $('swPrice').hidden = false; $('swLinks').hidden = false;
   }
   $('swForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    var season = $('swSeason').value, version = $('swType').value, size = $('swSize').value;
+    toggle('', false);
+    var id = ++lastRequest;
+    $('swPhoto').hidden = true;
     if (!team) { say('Start typing your team, then pick it from the list.'); $('swTeam').focus(); return; }
     if (!season) { say('Pick the season your shirt is from.'); $('swSeason').focus(); return; }
     var q = new URLSearchParams({ team: team.id, season: season });
-    if (version) q.set('version', version);
-    if (size) q.set('size', size);
-    var id = ++lastRequest;
+    if (type) q.set('version', type);
     $('swBtn').disabled = true; $('swBtn').textContent = 'Checking…';
-    fetch(API + '/price-check?' + q)
-      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+    loadPhoto(id, type || 'Local', describe(type || 'Local'));
+    getJson('/price-check?' + q)
       .then(function (d) {
         if (id !== lastRequest) return;
-        show(d, version, size);
-        track('shirt_worth', { team: d.team, season: season, version: version || 'any', size: size || 'any', enough: d.enough ? 1 : 0 });
+        show(d);
+        track('shirt_worth', { team: d.team, season: season, version: type || 'any', enough: d.enough ? 1 : 0 });
       })
       .catch(function () { if (id === lastRequest) say('Something went wrong. Please try again.'); })
       .then(function () {

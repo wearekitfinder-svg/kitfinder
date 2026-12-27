@@ -265,6 +265,8 @@ KF_TRANSLATIONS.pt = {
   "nav_match_worn": "Match Worn",
   "nav_world_cup": "Camisolas Manga Comprida",
   "nav_why_kf": "Porquê Kit Finder?",
+  "nav_shirt_worth": "Valor da camisola",
+  "menu_shirt_worth": "Quanto vale a camisola?",
   "nav_advanced_search": "Pesquisa avançada",
   "menu_match_worn": "Match Worn",
   "menu_world_cup": "Camisolas Manga Comprida",

@@ -265,6 +265,8 @@ KF_TRANSLATIONS.es = {
   "nav_match_worn": "Match Worn",
   "nav_world_cup": "Camisetas Manga Larga",
   "nav_why_kf": "¿Por qué Kit Finder?",
+  "nav_shirt_worth": "Valor de tu camiseta",
+  "menu_shirt_worth": "¿Cuánto vale mi camiseta?",
   "nav_advanced_search": "Búsqueda avanzada",
   "menu_match_worn": "Match Worn",
   "menu_world_cup": "Camisetas Manga Larga",

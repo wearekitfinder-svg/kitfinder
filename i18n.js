@@ -465,6 +465,8 @@ function _kfLegalKey(key) { return !KF_TRANSLATE_LEGAL && /^(cookie_|(why|about|
       "nav_match_worn": "Match Worn/Issued",
       "nav_world_cup": "Long Sleeve Kits",
       "nav_why_kf": "Why Kit Finder?",
+      "nav_shirt_worth": "What's It Worth?",
+      "menu_shirt_worth": "What's My Shirt Worth?",
       "nav_advanced_search": "Advanced Search",
       "menu_match_worn": "Match Worn/Issued",
       "menu_world_cup": "Long Sleeve Kits",
@@ -545,7 +547,7 @@ function _kfLegalKey(key) { return !KF_TRANSLATE_LEGAL && /^(cookie_|(why|about|
   var KF_INFO_PAGES = {};
 
   // ── Carga perezosa: cada idioma vive en lang/<codigo>.js ─────────────────────
-  var KF_LANG_VER = '21';
+  var KF_LANG_VER = '22';
   var _kfLangLoading = {};
   function kfLoadLanguage(code, cb) {
     if (code === 'en' || KF_TRANSLATIONS[code]) { if (cb) cb(); return; }
