@@ -711,6 +711,12 @@ function scStoreUrl(url, country) {
       u.searchParams.set('ref', 'KITFINDER');
       return u.toString();
     }
+    // 42 Finds (5 %, 3-month trial): Shopify Collabs codes (42finds.co.uk/KITFINDER).
+    if (/(^|\.)42finds\.co\.uk$/.test(u.hostname)) {
+      u.searchParams.set('dt_id', '3876013');
+      u.searchParams.set('ref', 'KITFINDER');
+      return u.toString();
+    }
     // Retrotrøjer (10 %, 3-month trial): always the Shopify Collabs codes
     // (dt_id=3850050&ref=KITFINDER, as in its Store link); country=XX only for
     // DK, SE, NO, DE or GB (Shopify then sends the visitor to that country's site).
