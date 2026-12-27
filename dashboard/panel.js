@@ -479,21 +479,15 @@ window.kfAfLoad=function(){
   var seq=++AF.seq,p=curPeriod(),r=periodRange(p);
   setAfLoading(true);
   var ok=function(d){return {d:d}},ko=function(e){console.warn('[panel] afiliados:',e.message);return {err:e.status||0}};
-  // las semanas de los bordes se piden enteras, para «Por semana»
-  var w=window.kfWeeks.range(r.from,r.to,todayYmd()),wk={from:w&&w.from<r.from?w.from:r.from,to:w&&w.to>r.to?w.to:r.to};
-  if((utcDay(wk.to)-utcDay(wk.from))/864e5+1>MAX_RANGE_DAYS)wk=r;
-  var pd=window.kfAffiliates.daily(wk.from,wk.to).then(ok,ko);
+  var pd=window.kfAffiliates.daily(r.from,r.to).then(ok,ko);
   var pc=r.to<GA4_FROM?Promise.resolve({before:true}):window.kfAffiliates.storeClicks(r.from,r.to).then(ok,ko);
   // tipos del BCE desde 14 días antes: si el periodo empieza en fin de semana
   // o festivo, vale el último tipo publicado antes
-  var pf=window.kfAffiliates.fx(shiftDay(wk.from,-14),wk.to).then(ok,ko);
+  var pf=window.kfAffiliates.fx(shiftDay(r.from,-14),r.to).then(ok,ko);
   Promise.all([pd,pc,pf]).then(function(res){
     if(seq!==AF.seq)return;
     setAfLoading(false);
     FXI=window.kfFx.index(res[2].d&&res[2].d.rows);AF.fxErr=res[2].err;
-    var all=res[0].d&&Array.isArray(res[0].d.rows)?res[0].d.rows:null;
-    renderWeeks(all,r);
-    if(all)res[0]={d:{rows:all.filter(function(x){return x.day>=r.from&&x.day<=r.to})}};
     renderPeriod(p,r,res[0],res[1]);
   });
 };
@@ -652,39 +646,6 @@ function renderPeriod(p,r,daily,clicks){
   drawAfChart({buckets:B.list,clicksErr:clicks.err!==undefined,message:noData?'Sin datos en '+label:(!rows&&!crows?'Sin datos (no se pudieron cargar)':null)});
   renderAtypicalNote(rows||[]);
   if(window.kfRenderManual)window.kfRenderManual(rows,label,!rows);
-}
-/* ----- «Por semana»: total de cada semana y, debajo, cada tienda que vendió ----- */
-function renderWeeks(rows,r){
-  var body=document.getElementById('afWeekBody'),note=document.getElementById('afWeekNote');
-  body.innerHTML='';setSmall('afWeekNote','');
-  function line(cls,name,x,sub){
-    var tr=document.createElement('tr'),a=document.createElement('td');tr.className=cls;a.textContent=name;
-    if(sub){var n=document.createElement('span');n.className='note afcell';n.textContent=sub;a.appendChild(n)}
-    tr.appendChild(a);
-    for(var i=0;i<3;i++){var c=document.createElement('td');c.className='m';tr.appendChild(c)}
-    paintAff(Array.prototype.slice.call(tr.children,1),x);
-    body.appendChild(tr);
-  }
-  if(!rows){var t=document.createElement('tr'),d=document.createElement('td');d.colSpan=4;d.className='note';d.textContent='No se pudieron cargar los datos de afiliados.';t.appendChild(d);body.appendChild(t);return}
-  var today=todayYmd();
-  window.kfWeeks.build(rows,r.from,r.to,today).forEach(function(w){
-    var names=Object.keys(w.stores),g=groupRows([].concat.apply([],names.map(function(s){return w.stores[s]}))),tot=emptyAgg();
-    names.forEach(function(s){addTo(tot,g[s])});
-    if(!names.length&&w.zero.length){tot.n=tot.ordersKnown=tot.amtKnown=1}
-    var sub=[];
-    if(w.zero.length)sub.push('Sin ventas: '+w.zero.join(', ')+'.');
-    if(w.unread.length)sub.push((w.to>=today?'Se leen el lunes: ':'Sin leer: ')+w.unread.join(', ')+'.');
-    line('afwk',dayTxt(w.from)+' – '+dayTxt(w.to)+(w.to>=today?' · en curso':''),names.length||w.zero.length?tot:null,sub.join(' '));
-    names.sort(function(a,b){return (g[b].pend+g[b].appr)-(g[a].pend+g[a].appr)}).forEach(function(s){line('afws',s,g[s])});
-  });
-  // cuándo se leyó cada panel por última vez; solo tiene sentido si el periodo llega a hoy
-  var last=window.kfWeeks.lastRead(rows),keys=Object.keys(last).sort();
-  if(!keys.length||r.to<shiftDay(today,-8))return;
-  var newest=keys.map(function(k){return last[k]}).sort().pop(),old=keys.filter(function(k){return Date.now()-Date.parse(last[k])>8*864e5});
-  var f=function(iso){return new Date(iso).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
-  setSmall('afWeekNote','Última lectura de los paneles: '+f(newest)+'. eBay se actualiza solo cada día.'+
-    (old.length?' Ojo, sin leer hace más de una semana: '+old.map(function(k){return k+' ('+f(last[k])+')'}).join(', ')+'.':''));
-  note.classList.toggle('warn',old.length>0);
 }
 /* Nota bajo el gráfico: qué días se han dejado fuera y por qué. */
 function renderAtypicalNote(rows){
