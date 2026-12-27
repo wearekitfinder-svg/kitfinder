@@ -133,9 +133,14 @@
         !NOT_PLAIN.test(p.name) && NO_PHOTOS.indexOf(p.store) === -1 &&
         !(p.sizes || []).some(function (s) { return /^(kids|woman)$/i.test(s); });
     });
-    // Classic Football Shirts shoots every shirt flat on white: clearest first.
-    var score = function (p) { return p.store === 'Classic Football Shirts' ? 0 : /(^|\.)ebay\./.test(p.url) ? 2 : 1; };
-    return fits.map(function (p, i) { return { p: p, k: score(p) * 1000 + i }; })
+    // Clearest photo first: Classic Football Shirts shoots every shirt flat on white; then titles
+    // that say "shirt" (a few shops list shorts without saying so); no name and number on the back
+    // if possible. Ties: closest to the middle price, because the cheapest listing is often the odd one.
+    var score = function (p) {
+      return (/#\s?\d|\bn[°º]\s?\d/i.test(p.name) ? 1 : 0) + (p.store === 'Classic Football Shirts' ? 0 :
+        /shirt|jersey|trikot|maglia|camis|maillot|koszulka/i.test(p.name) ? 2 : 4) + (/(^|\.)ebay\./.test(p.url) ? 1 : 0);
+    };
+    return fits.map(function (p, i) { return { p: p, k: score(p) * 1000 + Math.abs(i - fits.length / 2) }; })
       .sort(function (a, b) { return a.k - b.k; }).slice(0, 8).map(function (x) { return x.p; });
   }
   function showPhoto(id, list, version, label) {
