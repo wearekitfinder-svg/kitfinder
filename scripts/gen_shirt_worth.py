@@ -76,7 +76,7 @@ def page(D):
 <script src="/team-leagues.js?v=1" defer></script>
 <script src="/team-decades.js?v=1" defer></script>
 <script src="/shirt-photo.js?v=1" defer></script>
-<script src="/whats-my-shirt-worth.js?v=5" defer></script>
+<script src="/whats-my-shirt-worth.js?v=6" defer></script>
 </head>
 <body>
 <main class="sw-page">

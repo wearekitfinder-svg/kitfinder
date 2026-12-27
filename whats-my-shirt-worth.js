@@ -198,7 +198,7 @@
         if (next >= list.length) return;
         var p = list[next++], img = new Image();
         img.referrerPolicy = 'no-referrer-when-downgrade';
-        img.onload = function () { clearTimeout(timer); done(p); };
+        img.onload = function () { clearTimeout(timer); p.img = img; done(p); };
         img.onerror = function () { if (++failed === list.length) done(null); else start(); };
         img.src = p.image;
         timer = setTimeout(start, 900);
@@ -209,8 +209,9 @@
 
   // ---- price and photo of the current choice. Starts as soon as team and season are
   // picked, so both are usually ready when the button is pressed. One request per choice.
-  var found = {};
+  var found = {}, nobody = new Image();   // nobody: same picture as "no results" in the main search
   function lookUp() {
+    if (!nobody.src) nobody.src = '/images/no-results.webp';
     var key = [team.id, season, type].join('|'), version = type || 'Local', year = season, names = team.find;
     if (!found[key]) {
       var q = { team: team.id, season: season };
@@ -255,21 +256,17 @@
     $('swBase').textContent = d.count.toLocaleString('en-US') + ' listings in ' + d.stores + ' shops';
     $('swPrice').hidden = false; $('swLinks').hidden = false;
   }
+  // Puts the already loaded <img> on the page, so it does not load again after the price.
   function showPhoto(p) {
-    $('swPhoto').hidden = false;
-    $('swPhoto').classList.toggle('none', !p);
-    if (!p) {   // same picture as "no results" in the main search
-      $('swImg').src = '/images/no-results.webp';
-      $('swImg').alt = 'Football player in a blue number 10 shirt, head down after a missed penalty';
-      $('swCap').textContent = 'No photo to show right now';
-      return;
-    }
-    var version = type || 'Local', name = TYPES[version];
-    $('swImg').referrerPolicy = 'no-referrer-when-downgrade';
-    $('swImg').src = p.image;
-    $('swImg').alt = describe(version);
-    $('swCap').textContent = (type ? '' : name.charAt(0).toUpperCase() + name.slice(1) + ' shirt. ') +
+    var img = p ? p.img : nobody, version = type || 'Local', name = TYPES[version];
+    img.id = 'swImg';
+    img.alt = p ? describe(version) : 'Football player in a blue number 10 shirt, head down after a missed penalty';
+    if ($('swImg') !== img) $('swImg').replaceWith(img);
+    $('swCap').textContent = !p ? 'No photo to show right now' :
+      (type ? '' : name.charAt(0).toUpperCase() + name.slice(1) + ' shirt. ') +
       'Photo: ' + p.store + (/(^|\.)ebay\./.test(p.url) ? ' on eBay' : '');
+    $('swPhoto').classList.toggle('none', !p);
+    $('swPhoto').hidden = false;
   }
   function idle() { $('swBtn').disabled = false; $('swBtn').textContent = 'Check the price'; }
   $('swForm').addEventListener('submit', function (e) {
