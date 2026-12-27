@@ -270,6 +270,9 @@ td.afmsg{text-align:left;white-space:normal}
 @media(max-width:420px){.akp.ak5{grid-template-columns:1fr}}
 .akp.ak5 .num{font-size:clamp(22px,2.4vw,30px)}
 .akp.ak5 .num.multi{font-size:clamp(16px,1.8vw,21px)}
+/* Por tienda: cifras centradas en su columna */
+.afstores th:not(:first-child),.afstores td:not(:first-child){text-align:center}
+.afstores td .cl{justify-content:center}
 #afStoreBody td.afa .afcell,#afStoreBody td.afg .afcell{white-space:normal}
 /* Fechas (periodo a medida) y lista de datos a mano */
 .afrange{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}

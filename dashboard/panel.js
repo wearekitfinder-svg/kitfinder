@@ -560,7 +560,7 @@ function paintAff(cells,x,why){
     var fx=hasConv(x.conv)?'\n* '+convNote(x.conv):'';
     var split='pendiente '+eurTxt(x.pend,x.conv)+' / aprobada '+eurTxt(x.appr,x.conv);
     cellSet(cells[1],eurTxt(x.sales,x.conv),'','Importe vendido'+fx);
-    cellSet(cells[2],eurTxt(x.pend+x.appr,x.conv),split,split+'\n(la revertida no se suma)'+fx);
+    cellSet(cells[2],eurTxt(x.pend+x.appr,x.conv),'',split+'\n(la revertida no se suma)'+fx);
   }else{cellSet(cells[1],'—','','Sin importes',true);cellSet(cells[2],'—','','Sin importes',true)}
 }
 function affCells(tr){return Array.prototype.slice.call(tr.querySelectorAll('td.afa'))}
@@ -615,8 +615,7 @@ function renderPeriod(p,r,daily,clicks){
   if(all.amtKnown){
     setNum('afPSales',eurTxt(all.sales,all.conv));
     setNum('afPComm',eurTxt(all.pend+all.appr,all.conv));
-    setSmall('afPCommSplit','pendiente '+eurTxt(all.pend,all.conv)+' / aprobada '+eurTxt(all.appr,all.conv));
-  }else{setNum('afPSales','—',true);setNum('afPComm','—',true);setSmall('afPCommSplit','')}
+  }else{setNum('afPSales','—',true);setNum('afPComm','—',true)}
   ['afPSales','afPComm'].forEach(function(id){document.getElementById(id).title=fxt});
   // nota del asterisco: qué se ha convertido y con qué tipo
   var fxn=[];
