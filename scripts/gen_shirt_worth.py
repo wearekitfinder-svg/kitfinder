@@ -33,7 +33,7 @@ def decade_chart(decs):
     cols = "\n".join(
         f'      <li><b>€{m:,}</b><i style="--v:{m / hi:.3f};background:{tone((m - lo) / (hi - lo))}"></i><span>{nm}</span></li>'
         for nm, (_, _, m, _) in decs)
-    return f'<ol class="sw-decades">\n{cols}\n    </ol>'
+    return f'<ol class="sw-decades" id="swDecChart">\n{cols}\n    </ol>'
 
 
 def page(D):
@@ -69,12 +69,14 @@ def page(D):
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet"/>
 <link rel="icon" href="/images/favicon.png"/>
-<link rel="stylesheet" href="/whats-my-shirt-worth.css?v=4"/>
+<link rel="stylesheet" href="/whats-my-shirt-worth.css?v=5"/>
 <script src="/analytics.js?v=3" defer></script>
 <script src="/i18n.js?v=21" defer></script>
 <script src="/currency.js?v=1" defer></script>
 <script src="/team-leagues.js?v=1" defer></script>
-<script src="/whats-my-shirt-worth.js?v=4" defer></script>
+<script src="/team-decades.js?v=1" defer></script>
+<script src="/shirt-photo.js?v=1" defer></script>
+<script src="/whats-my-shirt-worth.js?v=5" defer></script>
 </head>
 <body>
 <main class="sw-page">
@@ -116,8 +118,9 @@ def page(D):
       </div>
       <figure class="sw-photo" id="swPhoto" hidden><img id="swImg" alt=""/><figcaption id="swCap"></figcaption></figure>
     </section>
-    <details class="sw-more"><summary><h2>Typical price by decade</h2>{chev}</summary>
+    <details class="sw-more"><summary><h2><span id="swDecTeam"></span>Typical price by decade</h2>{chev}</summary>
     {decade_chart(decs)}
+    <p id="swDecNone" hidden></p>
     </details>
     <p class="sw-foot"><a href="/price-index">Prices by team</a></p>
     <details><summary>How we work it out{chev}</summary>

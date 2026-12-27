@@ -37,12 +37,14 @@
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet"/>
 <link rel="icon" href="/images/favicon.png"/>
-<link rel="stylesheet" href="/whats-my-shirt-worth.css?v=4"/>
+<link rel="stylesheet" href="/whats-my-shirt-worth.css?v=5"/>
 <script src="/analytics.js?v=3" defer></script>
 <script src="/i18n.js?v=21" defer></script>
 <script src="/currency.js?v=1" defer></script>
 <script src="/team-leagues.js?v=1" defer></script>
-<script src="/whats-my-shirt-worth.js?v=4" defer></script>
+<script src="/team-decades.js?v=1" defer></script>
+<script src="/shirt-photo.js?v=1" defer></script>
+<script src="/whats-my-shirt-worth.js?v=5" defer></script>
 <link rel="stylesheet" href="/footer.css?v=8" id="kf-footer-css">
 <script src="/footer.js?v=1" defer id="kf-footer-js"></script>
 </head>
@@ -86,8 +88,8 @@
       </div>
       <figure class="sw-photo" id="swPhoto" hidden><img id="swImg" alt=""/><figcaption id="swCap"></figcaption></figure>
     </section>
-    <details class="sw-more"><summary><h2>Typical price by decade</h2><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>
-    <ol class="sw-decades">
+    <details class="sw-more"><summary><h2><span id="swDecTeam"></span>Typical price by decade</h2><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>
+    <ol class="sw-decades" id="swDecChart">
       <li><b>€200</b><i style="--v:0.913;background:#e4643b"></i><span>1970s</span></li>
       <li><b>€219</b><i style="--v:1.000;background:#e0483e"></i><span>1980s</span></li>
       <li><b>€160</b><i style="--v:0.731;background:#ed9e34"></i><span>1990s</span></li>
@@ -95,6 +97,7 @@
       <li><b>€52</b><i style="--v:0.237;background:#1faf6d"></i><span>2010s</span></li>
       <li><b>€52</b><i style="--v:0.237;background:#1faf6d"></i><span>2020s</span></li>
     </ol>
+    <p id="swDecNone" hidden></p>
     </details>
     <p class="sw-foot"><a href="/price-index">Prices by team</a></p>
     <details><summary>How we work it out<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>

@@ -7,9 +7,6 @@
   var API = 'https://kitfinder-search.wearekitfinder.workers.dev';
   var TYPES = { Local: 'home', Visitante: 'away', Tercera: 'third', Cuarta: 'fourth', Portero: 'goalkeeper' };
   // Not a fair picture of the shirt: kids' cuts, special shirts, kits with shorts.
-  var NOT_PLAIN = /\b(boys?|girls?|kids?|youth|juniors?|infants?|years?|yrs|enfant|femme|wom[ae]n'?s?|ladies|full kit|shorts?|match[\s-]?(worn|issued?)|player[\s-]?issue|signed|framed|remake|reissue|retro|training|jacket|polo)\b(?!\s*sleeve)/i;
-  // This shop blocks its photos on other sites.
-  var NO_PHOTOS = ['VintageSportsFashion'];
   var $ = function (id) { return document.getElementById(id); };
   var teams = null, team = null, season = 0, type = '', decade = 0;
   var options = [], active = -1, lastRequest = 0;
@@ -82,6 +79,33 @@
     b.addEventListener('click', function () { type = b.dataset.value; changed(); toggle('swType', false); $('swType').focus(); });
   });
 
+  // ---- typical price by decade: the chosen team, or every shirt when there is none
+  var decadesOf = null;
+  function tone(t) {   // green = cheap, red = expensive, like the price bar
+    var a = [31, 175, 109], b = [242, 194, 48], c = [224, 72, 62], k = t < .5 ? t * 2 : t * 2 - 1;
+    if (t >= .5) { a = b; b = c; }
+    return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * k); }).join(',') + ')';
+  }
+  function drawDecades() {
+    var id = team ? team.id : 'all', data = (window.KF_TEAM_DECADES || {})[id] || [];
+    if (id === decadesOf || !window.KF_TEAM_DECADES) return;
+    decadesOf = id;
+    var used = data.filter(Boolean), lo = Math.min.apply(null, used), hi = Math.max.apply(null, used), list = $('swDecChart');
+    $('swDecTeam').textContent = team ? team.name + ': ' : '';
+    $('swDecNone').hidden = used.length > 0;
+    $('swDecNone').textContent = team ? 'Too few ' + team.name + ' shirts listed to show this.' : '';
+    list.hidden = !used.length;
+    list.textContent = '';
+    data.forEach(function (eur, i) {
+      if (!eur) return;
+      var li = document.createElement('li'), b = document.createElement('b'), bar = document.createElement('i'), s = document.createElement('span');
+      b.textContent = money(eur); s.textContent = 1970 + i * 10 + 's';
+      bar.style.setProperty('--v', (eur / hi).toFixed(3));
+      bar.style.background = tone(hi > lo ? (eur - lo) / (hi - lo) : 0);
+      li.appendChild(b); li.appendChild(bar); li.appendChild(s); list.appendChild(li);
+    });
+  }
+
   // ---- after any change: redraw, show the X of the filled fields, start loading
   function changed() {
     // A change while a price is loading cancels it, so it can't show under the wrong name.
@@ -91,6 +115,7 @@
     $('swLeague').textContent = team ? team.league : '';
     $('swSeasonX').hidden = !season;
     $('swTypeX').hidden = !type;
+    drawDecades();
     if (team && season) lookUp();
   }
   function clearTeam() { team = null; $('swTeam').value = ''; closeList(); }
@@ -162,23 +187,7 @@
     $('swTeam').setAttribute('aria-activedescendant', 'swOpt' + active);
   });
 
-  // ---- photo: a plain adult shirt of that team, season and type
-  function photoCandidates(products, year, version) {
-    var fits = products.filter(function (p) {
-      return p.image && String(p.season || '').trim().slice(0, 4) === String(year) && p.version === version &&
-        !NOT_PLAIN.test(p.name) && NO_PHOTOS.indexOf(p.store) === -1 &&
-        !(p.sizes || []).some(function (s) { return /^(kids|woman)$/i.test(s); });
-    });
-    // Clearest photo first: Classic Football Shirts shoots every shirt flat on white; then titles
-    // that say "shirt" (a few shops list shorts without saying so); no name and number on the back
-    // if possible. Ties: closest to the middle price, because the cheapest listing is often the odd one.
-    var score = function (p) {
-      return (/#\s?\d|\bn[°º]\s?\d/i.test(p.name) ? 1 : 0) + (p.store === 'Classic Football Shirts' ? 0 :
-        /shirt|jersey|trikot|maglia|camis|maillot|koszulka/i.test(p.name) ? 2 : 4) + (/(^|\.)ebay\./.test(p.url) ? 1 : 0);
-    };
-    return fits.map(function (p, i) { return { p: p, k: score(p) * 1000 + Math.abs(i - fits.length / 2) }; })
-      .sort(function (a, b) { return a.k - b.k; }).slice(0, 8).map(function (x) { return x.p; });
-  }
+  // ---- photo: always the front of the shirt, chosen in /shirt-photo.js
   // Resolves with the first photo that loads, or null. A slow or broken one does not
   // hold up the rest: the next candidate starts on error or after 900 ms.
   function firstPhoto(list) {
@@ -202,13 +211,13 @@
   // picked, so both are usually ready when the button is pressed. One request per choice.
   var found = {};
   function lookUp() {
-    var key = [team.id, season, type].join('|'), version = type || 'Local', year = season;
+    var key = [team.id, season, type].join('|'), version = type || 'Local', year = season, names = team.find;
     if (!found[key]) {
       var q = { team: team.id, season: season };
       if (type) q.version = type;
       var price = getJson('/price-check?' + new URLSearchParams(q));
       var photo = getJson('/shirt-check?' + new URLSearchParams({ mode: 'list', team: team.id, season: season, version: version }))
-        .then(function (d) { return firstPhoto(photoCandidates(d.products, year, version)); })
+        .then(function (d) { return firstPhoto(kfFrontPhotos(d.products, year, version, names)); })
         .catch(function () { return null; });
       price.catch(function () { delete found[key]; });
       found[key] = { price: price, photo: photo };
@@ -252,7 +261,7 @@
     if (!p) {   // same picture as "no results" in the main search
       $('swImg').src = '/images/no-results.webp';
       $('swImg').alt = 'Football player in a blue number 10 shirt, head down after a missed penalty';
-      $('swCap').textContent = 'No shirt to show right now';
+      $('swCap').textContent = 'No photo to show right now';
       return;
     }
     var version = type || 'Local', name = TYPES[version];
