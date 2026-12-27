@@ -21,5 +21,6 @@ var KF_PARTNERS = [
   {"slug": "retrotrojer", "name": "Retrotrøjer", "store": "retrotrøjer", "ranking": true},
   {"slug": "thekitman", "name": "The Kitman", "store": "the kitman", "ranking": true},
   {"slug": "footysweats", "name": "Footy Sweats", "store": "footy sweats", "ranking": true},
-  {"slug": "legendarycheetah", "name": "Legendary Cheetah", "store": "legendary cheetah", "ranking": true}
+  {"slug": "legendarycheetah", "name": "Legendary Cheetah", "store": "legendary cheetah", "ranking": true},
+  {"slug": "42finds", "name": "42 Finds", "store": "42 finds", "ranking": true}
 ];

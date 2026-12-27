@@ -313,7 +313,8 @@ var AF_MATCH={
   thekitman:['thekitman'],
   retrotrojer:['retrotrojer','retrotrjer','retrofootballstore'],
   footysweats:['footysweats'],
-  legendarycheetah:['legendarycheetah']
+  legendarycheetah:['legendarycheetah'],
+  '42finds':['42finds']
 };
 var SNAP=null; // clics de 30 días por tienda (snapshot rolling30d), por clave de AF_MATCH
 function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'')}

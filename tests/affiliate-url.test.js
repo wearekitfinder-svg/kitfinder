@@ -47,7 +47,7 @@ const names = out => out.map(x => x.store + x.n);
 test('PARTNER_STORES comes from partners-data.js: Massilia in, The Soccer Archive out', () => {
   const k = src.indexOf('const PARTNER_STORES=');
   const stores = new Function('window', dataSrc + '\nwindow.KF_PARTNERS = KF_PARTNERS;\n' + src.slice(k, src.indexOf(';', k) + 1) + 'return PARTNER_STORES;')({});
-  assert.deepStrictEqual([...stores].sort(), ['classic football shirts', 'football finery', 'footy sweats', 'kit plug', 'legendary cheetah', 'massilia shirt club', 'retrotrøjer', 'the kitman', 'those days']);
+  assert.deepStrictEqual([...stores].sort(), ['42 finds', 'classic football shirts', 'football finery', 'footy sweats', 'kit plug', 'legendary cheetah', 'massilia shirt club', 'retrotrøjer', 'the kitman', 'those days']);
   assert.ok(!/soccer archive/i.test(dataSrc), 'The Soccer Archive is still in partners-data.js');
 });
 
@@ -162,4 +162,12 @@ test('Legendary Cheetah: dt_id + ref=KITFINDER, never duplicated', () => {
   assert.strictEqual(affiliateUrl(u), u + '?dt_id=3875797&ref=KITFINDER');
   assert.strictEqual(affiliateUrl(u + '?dt_id=3875797&ref=KITFINDER'), u + '?dt_id=3875797&ref=KITFINDER');
   assert.strictEqual(affiliateUrl('https://notlegendarycheetah.com/x'), 'https://notlegendarycheetah.com/x');
+});
+
+// 42 Finds (5 %, 3-month trial): Shopify Collabs codes on every product link.
+test('42 Finds: dt_id + ref=KITFINDER, never duplicated', () => {
+  const u = 'https://42finds.co.uk/products/x';
+  assert.strictEqual(affiliateUrl(u), u + '?dt_id=3876013&ref=KITFINDER');
+  assert.strictEqual(affiliateUrl(u + '?dt_id=3876013&ref=KITFINDER'), u + '?dt_id=3876013&ref=KITFINDER');
+  assert.strictEqual(affiliateUrl('https://not42finds.co.uk/x'), 'https://not42finds.co.uk/x');
 });
