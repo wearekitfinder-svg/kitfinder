@@ -271,6 +271,16 @@ td.afmsg{text-align:left;white-space:normal}
 .akp.ak5 .num{font-size:clamp(22px,2.4vw,30px)}
 .akp.ak5 .num.multi{font-size:clamp(16px,1.8vw,21px)}
 #afStoreBody td.afa .afcell,#afStoreBody td.afg .afcell{white-space:normal}
+/* Por semana: fila de la semana y, debajo, las tiendas que vendieron */
+.afweeks{min-width:520px}
+.afweeks td .afcell{white-space:normal}
+.afweeks td:first-child .afcell{max-width:46ch;line-height:1.45}
+.afwk td{font-weight:600;background:rgba(255,255,255,.025)}
+.afws td{padding-top:9px;padding-bottom:9px;font-size:13px}
+.afws td:first-child{padding-left:34px;color:var(--mut)}
+.afws td.m{font-weight:500;color:#d5e4db}
+#afWeekNote.warn{color:var(--gold)}
+@media(max-width:560px){.afweeks{min-width:0}.afweeks td:first-child{white-space:normal}.afweeks td.m .afcell{display:none}.afweeks th,.afweeks td{padding:10px 9px}.afweeks th{letter-spacing:.06em;white-space:normal}.afws td:first-child{padding-left:16px;white-space:normal}}
 /* Fechas (periodo a medida) y lista de datos a mano */
 .afrange{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
 .afrange[hidden]{display:none}
