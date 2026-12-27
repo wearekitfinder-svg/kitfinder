@@ -169,7 +169,18 @@ function _initTeamFromUrl() {
   if (!teamId) return;
   var team = ALL_TEAMS.find(function (t) { return t.id === teamId; });
   if (!team) return;
+  // Team first: the counts that follow then use the search index, not the whole table.
   selectTeam(team);
+  // Optional &season=1998&version=Local&size=M (links from /whats-my-shirt-worth).
+  // Only values the page's own menus have are used, anything else is ignored.
+  var params = new URLSearchParams(window.location.search);
+  var year = parseInt(params.get('season'), 10);
+  if (SEASON_DECADES.indexOf(Math.floor(year / 10) * 10) !== -1) pickSeasonPair(year);
+  ['version', 'size'].forEach(function (name) {
+    var opt = Array.from(document.querySelectorAll('#' + name + 'List .sc-dd-option'))
+      .find(function (el) { return el.dataset[name] === params.get(name); });
+    if (opt) (name === 'version' ? pickVersion : pickSize)(opt);
+  });
   runSearch('team_page');
 }
 

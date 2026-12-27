@@ -138,7 +138,7 @@ def page(D):
       <li>Shirts of every condition and size count. Prices in other currencies are converted to euros.</li>
     </ul>
     <h2>Use these figures</h2>
-    <p>You are welcome to quote this data. Please link to <a href="{URL}">wearekitfinder.com/price-index</a> as the source. To check a specific shirt, <a href="/">search Kit Finder</a> or browse <a href="/teams">every team A-Z</a>.</p>
+    <p>You are welcome to quote this data. Please link to <a href="{URL}">wearekitfinder.com/price-index</a> as the source. To check a specific shirt, see <a href="/whats-my-shirt-worth">what your shirt is worth</a>, <a href="/">search Kit Finder</a> or browse <a href="/teams">every team A-Z</a>.</p>
   </article>
 </main>
 </body>
