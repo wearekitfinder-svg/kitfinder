@@ -86,7 +86,7 @@ def page(D):
     <form class="sw-form" id="swForm" novalidate>
       <div class="sw-field">
         <label for="swTeam">Team</label>
-        <input class="sw-box" id="swTeam" type="text" placeholder="Arsenal, Brazil, Parma…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="swList" aria-autocomplete="list"/><button class="sw-x" id="swTeamX" type="button" aria-label="Clear team" hidden>{cross}</button>
+        <input class="sw-box" id="swTeam" type="text" placeholder="Type your club or country" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="swList" aria-autocomplete="list"/><button class="sw-x" id="swTeamX" type="button" aria-label="Clear team" hidden>{cross}</button>
         <ul class="sw-panel" id="swList" role="listbox" aria-label="Teams" hidden></ul>
       </div>
       <div class="sw-field">
