@@ -169,6 +169,8 @@ function _initTeamFromUrl() {
   if (!teamId) return;
   var team = ALL_TEAMS.find(function (t) { return t.id === teamId; });
   if (!team) return;
+  // Team first: the counts that follow then use the search index, not the whole table.
+  selectTeam(team);
   // Optional &season=1998&version=Local&size=M (links from /whats-my-shirt-worth).
   // Only values the page's own menus have are used, anything else is ignored.
   var params = new URLSearchParams(window.location.search);
@@ -179,7 +181,6 @@ function _initTeamFromUrl() {
       .find(function (el) { return el.dataset[name] === params.get(name); });
     if (opt) (name === 'version' ? pickVersion : pickSize)(opt);
   });
-  selectTeam(team);
   runSearch('team_page');
 }
 
