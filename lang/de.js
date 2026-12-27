@@ -265,6 +265,8 @@ KF_TRANSLATIONS.de = {
   "nav_match_worn": "Match Worn",
   "nav_world_cup": "Langarm-Trikots",
   "nav_why_kf": "Warum Kit Finder?",
+  "nav_shirt_worth": "Trikotwert",
+  "menu_shirt_worth": "Was ist mein Trikot wert?",
   "nav_advanced_search": "Erweiterte Suche",
   "menu_match_worn": "Match Worn",
   "menu_world_cup": "Langarm-Trikots",

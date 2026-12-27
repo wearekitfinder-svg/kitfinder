@@ -265,6 +265,8 @@ KF_TRANSLATIONS.nl = {
   "nav_match_worn": "Match Worn",
   "nav_world_cup": "Lange Mouw Shirts",
   "nav_why_kf": "Waarom Kit Finder?",
+  "nav_shirt_worth": "Shirtwaarde",
+  "menu_shirt_worth": "Wat is mijn shirt waard?",
   "nav_advanced_search": "Geavanceerd zoeken",
   "menu_match_worn": "Match Worn",
   "menu_world_cup": "Lange Mouw Shirts",

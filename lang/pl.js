@@ -265,6 +265,8 @@ KF_TRANSLATIONS.pl = {
   "nav_match_worn": "Match Worn/Issued",
   "nav_world_cup": "Koszulki z długim rękawem",
   "nav_why_kf": "Dlaczego Kit Finder?",
+  "nav_shirt_worth": "Wartość koszulki",
+  "menu_shirt_worth": "Ile warta jest koszulka?",
   "nav_advanced_search": "Wyszukiwanie zaawansowane",
   "menu_match_worn": "Match Worn/Issued",
   "menu_world_cup": "Koszulki z długim rękawem",

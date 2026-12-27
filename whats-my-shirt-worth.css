@@ -1,0 +1,100 @@
+/* Kit Finder - /whats-my-shirt-worth */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:'Outfit',sans-serif;color:#1e2530;background:#0a0f1e}
+.sw-page{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:2rem 1rem 3rem;background:url(/images/bg-shirts-p3.jpg) center center/cover no-repeat}
+.sw-home{display:block;margin:0 0 1.5rem}
+.sw-home img{height:64px;display:block;filter:drop-shadow(0 2px 10px rgba(0,0,0,.4))}
+.sw-card{background:#fff;border-radius:16px;padding:2.2rem 2rem;max-width:920px;width:100%;box-shadow:0 8px 40px rgba(0,0,0,.25)}
+.sw-card h1,.sw-card h2{font-family:"Bebas Neue",sans-serif;font-weight:400;letter-spacing:1px;line-height:1.1}
+.sw-card h1{font-size:40px;margin:0 0 1.2rem}
+.sw-card h2{font-size:26px;margin:2.4rem 0 1rem}
+.sw-card p{margin:0;font-size:15px;line-height:1.6;color:#3a4350}
+.sw-card a{color:#147a4b}
+
+/* Fields and drop-downs copy Advanced Search (.sc-* in shirt-checker/index.html). */
+.sw-form{display:grid;grid-template-columns:1.6fr 1.1fr 1.1fr auto;gap:0 16px;align-items:end}
+.sw-field{position:relative;min-width:0}
+.sw-form label,.sw-label{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
+.sw-box{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:46px;padding:0 38px 0 14px;font:400 15px 'Outfit',sans-serif;text-align:left;color:#1e2530;background:#fff;border:1.5px solid #e2e6ea;border-radius:10px;outline:none}
+button.sw-box{cursor:pointer}
+.sw-box:hover,.sw-box:focus,.sw-box[aria-expanded=true]{border-color:#1faf6d}
+.sw-box:focus-visible{box-shadow:0 0 0 3px rgba(31,175,109,.3)}
+.sw-box svg,.sw-panel svg{flex:none;color:#9aa3ad;transition:transform .15s}
+.sw-box[aria-expanded=true] svg{transform:rotate(180deg)}
+.sw-panel li span{flex:none;margin-left:10px;font-size:12px;color:#5a6472}
+.sw-x{position:absolute;right:10px;bottom:13px;display:flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;color:#7b858f;background:none;border:0;border-radius:50%;cursor:pointer}
+.sw-x::after{content:"";position:absolute;inset:-12px -9px}
+.sw-x:hover{color:#1faf6d;background:#e8f8f1}
+.sw-panel{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);margin:0;padding:10px;list-style:none;background:#fff;border:1px solid #e2e6ea;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.sw-panel li,.sw-panel button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:9px 14px;font:400 14px/1.3 'Outfit',sans-serif;text-align:left;color:#1e2530;background:none;border:0;border-radius:8px;cursor:pointer}
+.sw-panel button+button{margin-top:2px}
+.sw-panel li:hover,.sw-panel li[aria-selected=true],.sw-panel button:hover{background:#f4f5f7}
+.sw-panel button:focus-visible{outline:2px solid #1faf6d;outline-offset:-2px}
+.sw-panel button[aria-pressed=true]{background:#1faf6d;color:#fff;font-weight:600}
+.sw-panel li.none{color:#5a6472;cursor:default;background:none}
+.sw-seasons{display:flex;gap:8px;align-items:flex-start;right:auto;width:150px}
+.sw-seasons.wide{width:300px}
+#swDecades{flex:0 0 auto;min-width:120px;width:120px}
+.sw-seasons:not(.wide) #swDecades{width:100%}
+#swDecades button{font-weight:600}
+#swDecades button[aria-expanded=true] svg{transform:rotate(-90deg)}
+#swYears{flex:1;min-width:130px;max-height:260px;overflow-y:auto;border-left:1px solid #e2e6ea;padding-left:8px}
+.sw-clear{grid-column:1/-1;justify-self:end;margin-top:12px;padding:4px 0;font:600 13px 'Outfit',sans-serif;color:#5a6472;text-decoration:underline;background:none;border:0;cursor:pointer}
+.sw-clear:hover{color:#147a4b}
+.sw-clear:focus-visible{outline:2px solid #1e2530;outline-offset:2px}
+.sw-btn{height:46px;padding:0 22px;border:0;border-radius:10px;background:#147a4b;color:#fff;font:700 16px 'Outfit',sans-serif;cursor:pointer;white-space:nowrap}
+.sw-btn:hover{background:#0f653d}
+.sw-btn:focus-visible,.sw-card a:focus-visible,summary:focus-visible{outline:3px solid #1e2530;outline-offset:2px}
+.sw-btn:disabled{opacity:.7;cursor:default}
+
+.sw-result{display:flex;gap:2rem;align-items:center;margin:.8rem 0 0;padding:1.6rem;border-radius:14px;background:#f1f5f3}
+.sw-main{flex:1;min-width:0}
+.sw-result .sw-what{font-size:18px;font-weight:600;color:#1e2530}
+.sw-result .sw-median{font:400 92px/1 "Bebas Neue",sans-serif;color:#1e2530;margin:.2rem 0 0;font-variant-numeric:tabular-nums}
+.sw-result .sw-sub{margin-top:1.2rem;font-size:14px}
+.sw-sub b{color:#1e2530}
+.sw-bar{position:relative;height:16px;margin:40px 0 8px;border-radius:8px;background:linear-gradient(90deg,#1faf6d,#f2c230 50%,#e0483e)}
+.sw-bar span{position:absolute;top:-5px;width:6px;height:26px;margin-left:-3px;border-radius:3px;background:#1e2530;box-shadow:0 0 0 2px #f1f5f3;transition:left .5s cubic-bezier(.2,.8,.2,1)}
+.sw-bar b{position:absolute;bottom:31px;left:50%;transform:translateX(-50%);font-size:15px;line-height:1;color:#1e2530;white-space:nowrap}
+.sw-result .sw-ends{display:flex;justify-content:space-between;font-size:13px}
+.sw-ends b{font-size:15px;color:#1e2530;font-variant-numeric:tabular-nums}
+.sw-result .sw-links{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:1.2rem;font-weight:600}
+.sw-photo{flex:none;width:300px;margin:0}
+.sw-photo img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:12px}
+.sw-photo.none img{background:none}
+.sw-photo figcaption{margin-top:6px;font-size:12px;color:#5a6472;text-align:center}
+
+.sw-decades{display:flex;gap:10px;height:240px;margin:0;padding:0;list-style:none}
+.sw-decades li{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
+.sw-decades b{font:400 26px/1 "Bebas Neue",sans-serif;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.sw-decades i{display:block;flex:none;height:calc((100% - 66px)*var(--v));width:100%;max-width:92px;border-radius:6px 6px 0 0}
+.sw-decades span{flex:none;width:100%;padding-top:8px;border-top:1.5px solid #ccd3da;text-align:center;font-size:14px;color:#3a4350}
+.sw-card .sw-foot{margin-top:1rem;font-weight:600}
+details{margin-top:1.6rem;border-top:1px solid #e2e6ea;padding-top:1rem}
+summary{display:flex;align-items:center;gap:10px;list-style:none;font-size:14px;font-weight:600;cursor:pointer;color:#3a4350}
+summary::-webkit-details-marker{display:none}
+summary svg{flex:none;color:#5a6472;transition:transform .15s}
+details[open]>summary svg{transform:rotate(180deg)}
+.sw-card summary h2{margin:0}
+.sw-more .sw-decades{margin-top:1.2rem}
+details p{margin-top:.5rem!important;max-width:65ch}
+
+@media(max-width:760px){
+  .sw-form{grid-template-columns:1fr 1fr;row-gap:14px}
+  .sw-clear{margin-top:-4px}
+  .sw-field:first-child,.sw-btn{grid-column:1/-1}
+  .sw-result{flex-direction:column-reverse;align-items:stretch;gap:1.2rem;padding:1.2rem}
+  .sw-photo{width:100%;max-width:300px;margin:0 auto}
+}
+@media(max-width:560px){
+  .sw-card{padding:1.5rem 1rem}
+  .sw-home img{height:52px}
+  .sw-card h1{font-size:32px}
+  .sw-result .sw-median{font-size:76px}
+  .sw-photo{max-width:230px}
+  .sw-decades{gap:6px;height:200px}
+  .sw-decades b{font-size:21px}
+  .sw-decades span{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
