@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/dashboard/panel.css?v=20"/>
+<link rel="stylesheet" href="/dashboard/panel.css?v=21"/>
 </head>
 <body>
 
@@ -167,6 +167,13 @@
     </tbody>
   </table></div>
   <p class="note afx" id="afFxNote" hidden></p>
+
+  <div class="sub">Por semana · de lunes a domingo</div>
+  <div class="tw"><table class="afweeks">
+    <thead><tr><th>Semana</th><th>Pedidos</th><th>Ventas</th><th>Comisión (pend. + aprob.)</th></tr></thead>
+    <tbody id="afWeekBody"><tr><td>—</td><td class="m e">—</td><td class="m e">—</td><td class="m e">—</td></tr></tbody>
+  </table></div>
+  <p class="note afx" id="afWeekNote" hidden></p>
   </div>
 
   <details class="afm" id="afManual">
@@ -191,7 +198,7 @@
       <label>Comisión revertida<input name="commission_reversed" type="number" min="0" step="0.01" required value="0"></label>
       <label>Moneda<input name="currency" required maxlength="3" value="EUR"></label>
       <label class="afm-wide">Nota<input name="note" maxlength="200"></label>
-      <p class="afm-wide note">Las dos fechas deben ser del mismo mes. Todo el importe cuenta en el último día («Hasta»). eBay no se añade a mano: entra solo cada día desde su API.</p>
+      <p class="afm-wide note">Las dos fechas deben ser del mismo mes. Todo el importe cuenta en el último día («Hasta»). eBay entra solo cada día y Classic Football Shirts, Kit Plug, Retrotrøjer, Footy Sweats, Legendary Cheetah y The Kitman, cada semana: no hace falta añadirlos a mano.</p>
       <div class="afm-wide afm-actions"><button type="submit" class="go">Guardar</button><button type="button" class="go" id="afManualCancel" hidden>Cancelar edición</button><span class="note" id="afManualMsg"></span></div>
     </form>
     <div class="sub afm-sub" id="afManualSub">Entradas a mano en el periodo</div>
@@ -219,7 +226,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="/dashboard/fx.js?v=1"></script>
-<script src="/dashboard/panel.js?v=21"></script>
+<script src="/dashboard/weeks.js?v=1"></script>
+<script src="/dashboard/panel.js?v=22"></script>
 <script src="/dashboard/lock.js?v=3"></script>
 <script src="/dashboard/auth.js?v=13"></script>
 </body>
