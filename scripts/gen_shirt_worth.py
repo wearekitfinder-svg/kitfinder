@@ -69,11 +69,12 @@ def page(D):
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet"/>
 <link rel="icon" href="/images/favicon.png"/>
-<link rel="stylesheet" href="/whats-my-shirt-worth.css?v=3"/>
+<link rel="stylesheet" href="/whats-my-shirt-worth.css?v=4"/>
 <script src="/analytics.js?v=3" defer></script>
 <script src="/i18n.js?v=21" defer></script>
 <script src="/currency.js?v=1" defer></script>
-<script src="/whats-my-shirt-worth.js?v=3" defer></script>
+<script src="/team-leagues.js?v=1" defer></script>
+<script src="/whats-my-shirt-worth.js?v=4" defer></script>
 </head>
 <body>
 <main class="sw-page">
@@ -82,7 +83,7 @@ def page(D):
     <h1>What's my football shirt worth?</h1>
     <form class="sw-form" id="swForm" novalidate>
       <div class="sw-field">
-        <label for="swTeam">Team</label>
+        <label for="swTeam">Team</label><span class="sw-league" id="swLeague"></span>
         <input class="sw-box" id="swTeam" type="text" placeholder="Arsenal, Brazil, Parma…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="swList" aria-autocomplete="list"/><button class="sw-x" id="swTeamX" type="button" aria-label="Clear team" hidden>{cross}</button>
         <ul class="sw-panel" id="swList" role="listbox" aria-label="Teams" hidden></ul>
       </div>
@@ -115,10 +116,11 @@ def page(D):
       </div>
       <figure class="sw-photo" id="swPhoto" hidden><img id="swImg" alt=""/><figcaption id="swCap"></figcaption></figure>
     </section>
-    <h2>Typical price by decade</h2>
+    <details class="sw-more"><summary><h2>Typical price by decade</h2>{chev}</summary>
     {decade_chart(decs)}
+    </details>
     <p class="sw-foot"><a href="/price-index">Prices by team</a></p>
-    <details><summary>How we work it out</summary>
+    <details><summary>How we work it out{chev}</summary>
       <p>The price is the median of the same shirt in shops today, with at least 12 listings from 3 shops. The bar leaves out the cheapest and the most expensive quarter. Kids', women's, signed and match worn shirts and remakes do not count.</p>
     </details>
   </article>

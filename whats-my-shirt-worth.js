@@ -88,6 +88,7 @@
     if ($('swBtn').disabled) { lastRequest++; idle(); }
     drawSeasons(); drawTypes();
     $('swTeamX').hidden = !$('swTeam').value;
+    $('swLeague').textContent = team ? team.league : '';
     $('swSeasonX').hidden = !season;
     $('swTypeX').hidden = !type;
     if (team && season) lookUp();
@@ -103,12 +104,16 @@
     $('swTeam').focus();
   });
 
-  // ---- team picker (same /teams list as Advanced Search)
+  // ---- team picker (same /teams list as Advanced Search), with the league next to each club
+  var leagueOf = {};
+  Object.keys(window.KF_TEAM_LEAGUES || {}).forEach(function (l) {
+    KF_TEAM_LEAGUES[l].split(' ').forEach(function (id) { leagueOf[id] = l; });
+  });
   function loadTeams() {
     if (!teams) {
       teams = getJson('/teams').then(function (d) {
         return d.teams.map(function (t) {
-          return { id: t.id, name: t.name, national: t.type === 'seleccion', find: [t.name].concat(t.aliases || []).map(plain) };
+          return { id: t.id, name: t.name, national: t.type === 'seleccion', league: t.type === 'seleccion' ? 'National team' : leagueOf[t.id] || '', find: [t.name].concat(t.aliases || []).map(plain) };
         });
       });
       teams.catch(function () { teams = null; });
@@ -132,7 +137,8 @@
       list.textContent = '';
       options.forEach(function (t, i) {
         var li = document.createElement('li');
-        li.id = 'swOpt' + i; li.setAttribute('role', 'option'); li.textContent = t.name;
+        li.id = 'swOpt' + i; li.setAttribute('role', 'option'); li.textContent = t.name + ' ';
+        var tag = document.createElement('span'); tag.textContent = t.league; li.appendChild(tag);
         li.addEventListener('mousedown', function (e) { e.preventDefault(); pick(t); });
         list.appendChild(li);
       });
@@ -224,11 +230,11 @@
   }
   function show(d) {
     var q = new URLSearchParams({ team: team.id, season: season });
-    if (type) q.set('version', type);
+    if (type && d.used.version) q.set('version', type);   // otherwise the price covers every type
     $('swSee').href = '/shirt-checker?' + q;
     if (!d.enough) {
-      say('Too few listed to give you an honest price.', describe(type));
-      $('swLinks').hidden = false;
+      say(d.listed ? 'Too few listed to give you an honest price.' : 'None listed right now, so there is no price to show.', describe(type));
+      $('swLinks').hidden = !d.listed;
       return;
     }
     say(type && !d.used.version ? 'Too few ' + TYPES[type] + ' shirts listed, so this price covers every type.' : '', describe(d.used.version ? type : ''));
@@ -241,8 +247,14 @@
     $('swPrice').hidden = false; $('swLinks').hidden = false;
   }
   function showPhoto(p) {
-    $('swPhoto').hidden = !p;
-    if (!p) return;
+    $('swPhoto').hidden = false;
+    $('swPhoto').classList.toggle('none', !p);
+    if (!p) {   // same picture as "no results" in the main search
+      $('swImg').src = '/images/no-results.webp';
+      $('swImg').alt = 'Football player in a blue number 10 shirt, head down after a missed penalty';
+      $('swCap').textContent = 'No shirt to show right now';
+      return;
+    }
     var version = type || 'Local', name = TYPES[version];
     $('swImg').referrerPolicy = 'no-referrer-when-downgrade';
     $('swImg').src = p.image;
