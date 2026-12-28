@@ -72,3 +72,15 @@ test('newsletter: new email, email already on the list, and a real error', async
   assert.strictEqual(await run(409), 'already');
   await assert.rejects(run(403));
 });
+
+test('black bar: real links to pages that exist, and its texts in the 8 languages', () => {
+  const runs = read('index.html').match(/<div class="marquee-run">[\s\S]*?<\/div>/g);
+  assert.strictEqual(runs.length, 2);
+  assert.strictEqual(runs[0], runs[1]);
+  const links = [...runs[0].matchAll(/href="([^"]+)"/g)].map(m => m[1]);
+  assert.ok(links.length >= 5);
+  for (const l of links) assert.ok(fs.existsSync(path.join(ROOT, l, 'index.html')), l);
+  assert.ok(runs[0].includes(`${en}+ shirts from ${stores}+ stores`) && !runs[0].includes('—'));
+  for (const f of ['i18n.js', ...['de', 'es', 'fr', 'it', 'nl', 'pl', 'pt'].map(l => `lang/${l}.js`)])
+    for (const [, k] of runs[0].matchAll(/data-i18n="([^"]+)"/g)) assert.ok(read(f).includes(`"${k}":`), `${f}: ${k}`);
+});
