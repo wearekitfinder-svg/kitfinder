@@ -195,6 +195,7 @@ KF_TRANSLATIONS.de = {
   "js_valid_email": "Bitte gib eine gültige E-Mail-Adresse ein.",
   "js_subscribing": "Wird abonniert…",
   "js_subscribed": "✅ Abonniert! Wir mailen dir, sobald neue Artikel online sind.",
+  "js_already_subscribed": "✅ Du stehst schon auf der Liste!",
   "js_something_wrong": "Etwas ist schiefgelaufen. Versuch es nochmal.",
   "js_analysing_shirt": "Dein Trikot wird analysiert",
   "js_detecting_team": "Team wird erkannt",

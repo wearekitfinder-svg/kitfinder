@@ -1,47 +1,33 @@
 /* Kit Finder — pie de pagina comun (scripts/gen_footer.py lo pone en cada pagina).
-   Newsletter del pie: la MISMA lista que La Grada (Firestore, coleccion
-   blogSubscribers, mismos campos: email, subscribedAt, source), con
-   source 'footer' para saber de donde viene el alta. Firebase solo se carga
-   cuando alguien pulsa Subscribe (en la portada y el blog ya esta cargado y
-   se reutiliza). No depende del banner de cookies: no usa cookies.
-   Cookie settings vive en analytics.js (window.kfCookieSettings). */
+   kfSubscribe: alta en La Grada, la usan el pie, el blog y la ventana de La Grada.
+   Guarda en Firestore (coleccion blogSubscribers: email, subscribedAt, source) por su
+   API web, sin cargar Firebase. Las reglas dejan crear un alta pero no cambiarla, asi
+   que se pide "solo si no existe": 409 = ese email ya estaba apuntado, no es un error.
+   No usa cookies. Cookie settings vive en analytics.js (window.kfCookieSettings). */
 (function () {
-  var FB_BASE = 'https://www.gstatic.com/firebasejs/';
-  var FB_VER = '10.12.0'; // misma version que /auth.js
-  var CONFIG = { // config publica de Firebase, la misma que /auth.js
-    apiKey: 'AIzaSyBGrY_Az2x7O9sszMOsz550FGSNS5r3VPY',
-    authDomain: 'kit-finder-82298.firebaseapp.com',
-    projectId: 'kit-finder-82298',
-    storageBucket: 'kit-finder-82298.firebasestorage.app',
-    messagingSenderId: '729482193363',
-    appId: '1:729482193363:web:8650b9a981e349e5baa726'
+  var DB = 'projects/kit-finder-82298/databases/(default)/documents';
+  var KEY = 'AIzaSyBGrY_Az2x7O9sszMOsz550FGSNS5r3VPY'; // publica, la misma que /auth.js
+
+  // Promesa: 'new' (apuntado ahora) o 'already' (ya estaba). Falla si no se pudo guardar.
+  window.kfSubscribe = function (email, source) {
+    return fetch('https://firestore.googleapis.com/v1/' + DB + ':commit?key=' + KEY, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ writes: [{
+        update: {
+          name: DB + '/blogSubscribers/' + email.replace(/[^a-zA-Z0-9]/g, '_'),
+          fields: { email: { stringValue: email }, subscribedAt: { integerValue: String(Date.now()) }, source: { stringValue: source } }
+        },
+        currentDocument: { exists: false }
+      }] })
+    }).then(function (r) {
+      if (!r.ok && r.status !== 409) throw new Error('subscribe ' + r.status);
+      try { localStorage.setItem('kf_blog_subscribed', '1'); } catch (e) {}
+      return r.ok ? 'new' : 'already';
+    });
   };
 
   function t(key, fallback) { return (typeof kfT === 'function') ? kfT(key, fallback) : fallback; }
-
-  function loadScript(src) {
-    return new Promise(function (ok, ko) {
-      var s = document.createElement('script');
-      s.src = src; s.onload = ok; s.onerror = function () { ko(new Error('load ' + src)); };
-      document.head.appendChild(s);
-    });
-  }
-
-  // Firestore listo: reutiliza el Firebase de la pagina si existe (misma
-  // version para no mezclar), si no lo carga.
-  function firestore() {
-    var fb = window.firebase;
-    var ver = (fb && fb.SDK_VERSION) || FB_VER;
-    var chain = Promise.resolve();
-    if (!fb) chain = chain.then(function () { return loadScript(FB_BASE + ver + '/firebase-app-compat.js'); });
-    chain = chain.then(function () {
-      if (!window.firebase.firestore) return loadScript(FB_BASE + ver + '/firebase-firestore-compat.js');
-    });
-    return chain.then(function () {
-      if (!window.firebase.apps.length) window.firebase.initializeApp(CONFIG);
-      return window.firebase.firestore();
-    });
-  }
 
   function subscribe(form) {
     var input = form.querySelector('input[type=email]');
@@ -52,15 +38,11 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say(t('js_valid_email', 'Please enter a valid email.'), true);
     btn.disabled = true;
     say(t('js_subscribing', 'Subscribing…'));
-    firestore()
-      .then(function (db) {
-        return db.collection('blogSubscribers').doc(email.replace(/[^a-zA-Z0-9]/g, '_'))
-          .set({ email: email, subscribedAt: Date.now(), source: 'footer' }, { merge: true });
-      })
-      .then(function () {
-        try { localStorage.setItem('kf_blog_subscribed', '1'); } catch (e) {}
+    window.kfSubscribe(email, 'footer')
+      .then(function (res) {
         form.hidden = true;
-        say(t('js_subscribed', '✅ Subscribed! We\'ll email you when new articles go live.'));
+        say(res === 'already' ? t('js_already_subscribed', '✅ You\'re already on the list!')
+          : t('js_subscribed', '✅ Subscribed! We\'ll email you when new articles go live.'));
       }, function () {
         btn.disabled = false;
         say(t('js_something_wrong', 'Something went wrong. Try again.'), true);

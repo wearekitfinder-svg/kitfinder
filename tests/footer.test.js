@@ -49,3 +49,26 @@ test('the footer texts exist in the 8 languages', () => {
   for (const f of ['i18n.js', ...['de', 'es', 'fr', 'it', 'nl', 'pl', 'pt'].map(l => `lang/${l}.js`)])
     for (const k of keys) assert.ok(read(f).includes(`"${k}":`), `${f}: ${k}`);
 });
+
+test('the 5 social links are in the footer and in both black bars of the home', () => {
+  const urls = ['https://www.instagram.com/wearekitfinder/', 'https://www.tiktok.com/@wearekitfinder', 'https://www.youtube.com/@KitFinder', 'https://x.com/wearekitfinder', 'mailto:wearekitfinder@gmail.com'];
+  const home = read('index.html');
+  const bars = home.match(/<div class="marquee-socials">[\s\S]*?<\/div>/g);
+  assert.strictEqual(bars.length, 2);
+  for (const t of [...bars, ...pages.flatMap(feet).map(f => f.match(/<div class="kf-foot-soc">[\s\S]*?<\/ul>/)[0])])
+    assert.deepStrictEqual([...t.matchAll(/href="([^"]+)"/g)].map(m => m[1]), urls);
+});
+
+test('newsletter: new email, email already on the list, and a real error', async () => {
+  const win = {}, src = read('footer.js');
+  const run = status => {
+    const f = async (u, o) => { run.body = JSON.parse(o.body); return { ok: status === 200, status }; };
+    new Function('window', 'document', 'localStorage', 'fetch', src)(win, { readyState: 'loading', addEventListener() {} }, { setItem() {} }, f);
+    return win.kfSubscribe('a.b@c.com', 'footer');
+  };
+  assert.strictEqual(await run(200), 'new');
+  assert.strictEqual(run.body.writes[0].currentDocument.exists, false);
+  assert.match(run.body.writes[0].update.name, /blogSubscribers\/a_b_c_com$/);
+  assert.strictEqual(await run(409), 'already');
+  await assert.rejects(run(403));
+});

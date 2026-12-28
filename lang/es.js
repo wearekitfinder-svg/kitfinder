@@ -195,6 +195,7 @@ KF_TRANSLATIONS.es = {
   "js_valid_email": "Introduce un correo electrónico válido.",
   "js_subscribing": "Suscribiendo…",
   "js_subscribed": "✅ ¡Suscrito! Te avisaremos por correo cuando se publiquen nuevos artículos.",
+  "js_already_subscribed": "✅ ¡Ya estabas en la lista!",
   "js_something_wrong": "Algo ha salido mal. Inténtalo de nuevo.",
   "js_analysing_shirt": "Analizando tu camiseta",
   "js_detecting_team": "Detectando el equipo",
