@@ -195,6 +195,7 @@ KF_TRANSLATIONS.nl = {
   "js_valid_email": "Voer een geldig e-mailadres in.",
   "js_subscribing": "Aanmelden…",
   "js_subscribed": "✅ Aangemeld! We mailen u zodra er nieuwe artikelen online staan.",
+  "js_already_subscribed": "✅ U staat al op de lijst!",
   "js_something_wrong": "Er ging iets mis. Probeer het opnieuw.",
   "js_analysing_shirt": "Uw shirt analyseren",
   "js_detecting_team": "Team herkennen",

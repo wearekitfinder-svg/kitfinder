@@ -397,45 +397,20 @@ function kfSubscribeBlogPage() {
 function _kfSaveBlogSubscriber(email, msgId, formId) {
   var msg = document.getElementById(msgId);
   if (msg) { msg.textContent = kfT('js_subscribing','Subscribing…'); msg.style.display = 'block'; }
-  // Save to Firestore blogSubscribers collection
-  function _doSave(db) {
-    var docId = email.replace(/[^a-zA-Z0-9]/g, '_');
-    db.collection('blogSubscribers').doc(docId).set({
-      email: email,
-      subscribedAt: Date.now(),
-      source: 'laGrada'
-    }, { merge: true }).then(function() {
-      localStorage.setItem('kf_blog_subscribed', '1');
-      if (msg) { msg.textContent = kfT('js_subscribed','✅ Subscribed! We\'ll email you when new articles go live.'); msg.style.color = '#1FAF6D'; msg.style.display = 'block'; }
-      if (formId) { var f = document.getElementById(formId); if (f) f.style.display = 'none'; }
-      // Cerrar el modal y ocultar la tarjeta
-      var overlay = document.getElementById('kfLgOverlay');
-      var modal = document.getElementById('kfLgModal');
-      var card = document.getElementById('kfLgCard');
-      if (overlay) overlay.style.display = 'none';
-      if (modal) setTimeout(function(){ modal.style.display = 'none'; }, 2500);
-      if (card) card.style.display = 'none';
-    }).catch(function(err) {
-      if (msg) { msg.textContent = kfT('js_something_wrong','Something went wrong. Try again.'); msg.style.display = 'block'; }
-    });
-  }
-  // Try to get db from firebase (loaded by auth.js)
-  if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) {
-    _doSave(firebase.firestore());
-  } else {
-    // Fallback: wait for firebase to load
-    var tries = 0;
-    var iv = setInterval(function() {
-      tries++;
-      if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) {
-        clearInterval(iv);
-        _doSave(firebase.firestore());
-      } else if (tries > 20) {
-        clearInterval(iv);
-        if (msg) { msg.textContent = kfT('js_something_wrong','Something went wrong. Try again.'); msg.style.display = 'block'; }
-      }
-    }, 300);
-  }
+  // kfSubscribe esta en footer.js
+  window.kfSubscribe(email, 'laGrada').then(function(res) {
+    if (msg) { msg.textContent = res === 'already' ? kfT('js_already_subscribed','✅ You\'re already on the list!') : kfT('js_subscribed','✅ Subscribed! We\'ll email you when new articles go live.'); msg.style.color = '#1FAF6D'; msg.style.display = 'block'; }
+    if (formId) { var f = document.getElementById(formId); if (f) f.style.display = 'none'; }
+    // Cerrar el modal y ocultar la tarjeta
+    var overlay = document.getElementById('kfLgOverlay');
+    var modal = document.getElementById('kfLgModal');
+    var card = document.getElementById('kfLgCard');
+    if (overlay) overlay.style.display = 'none';
+    if (modal) setTimeout(function(){ modal.style.display = 'none'; }, 2500);
+    if (card) card.style.display = 'none';
+  }).catch(function() {
+    if (msg) { msg.textContent = kfT('js_something_wrong','Something went wrong. Try again.'); msg.style.display = 'block'; }
+  });
 }
 function hideFpBrands(){const a=document.getElementById("fpBrandDd");a&&a.classList.remove("open")}
 function openFP(){document.getElementById("fpPanel").classList.add("open"),document.getElementById("fpOverlay").classList.add("open")}

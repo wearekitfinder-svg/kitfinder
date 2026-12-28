@@ -223,6 +223,7 @@ function _kfLegalKey(key) { return !KF_TRANSLATE_LEGAL && /^(cookie_|(why|about|
       "js_valid_email": "Please enter a valid email.",
       "js_subscribing": "Subscribing…",
       "js_subscribed": "✅ Subscribed! We'll email you when new articles go live.",
+      "js_already_subscribed": "✅ You're already on the list!",
       "js_something_wrong": "Something went wrong. Try again.",
       "js_analysing_shirt": "Analysing your shirt",
       "js_detecting_team": "Detecting team",
@@ -558,7 +559,7 @@ function _kfLegalKey(key) { return !KF_TRANSLATE_LEGAL && /^(cookie_|(why|about|
   var KF_INFO_PAGES = {};
 
   // ── Carga perezosa: cada idioma vive en lang/<codigo>.js ─────────────────────
-  var KF_LANG_VER = '23';
+  var KF_LANG_VER = '24';
   var _kfLangLoading = {};
   function kfLoadLanguage(code, cb) {
     if (code === 'en' || KF_TRANSLATIONS[code]) { if (cb) cb(); return; }

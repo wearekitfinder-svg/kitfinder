@@ -40,9 +40,9 @@
 :root .kf-foot-logo line{stroke:#fff;stroke-width:4;stroke-linecap:round;pointer-events:none}
 
 :root .kf-foot-bar{padding-top:16px;padding-bottom:32px}
-:root .kf-foot .kf-foot-legal{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px;margin:0;font-size:15px}
+:root .kf-foot .kf-foot-legal{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:8px 24px;margin:0;font-size:15px}
 :root .kf-foot-linkbtn{background:none;border:0;padding:0;margin:0;font:inherit;cursor:pointer;text-align:left}
-:root .kf-foot .kf-foot-small{margin:12px 0 0;font-size:13px;color:var(--soft)}
+:root .kf-foot .kf-foot-small{margin:12px 0 0;text-align:center;font-size:13px;color:var(--soft)}
 :root .kf-foot [hidden]{display:none}
 
 /* Paneles laterales cerrados (menu, filtros, favoritos): su sombra asomaba por los bordes sobre el fondo crema */
