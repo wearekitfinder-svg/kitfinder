@@ -98,7 +98,7 @@
 .marquee-socials a:hover{color:var(--green)}
 .marquee-track{flex:1;overflow:hidden;position:relative}
 .marquee-content{display:flex;width:max-content;white-space:nowrap;text-transform:uppercase;animation:marqueeScroll 45s linear infinite}
-.marquee-bar:hover .marquee-content,.marquee-content:focus-within{animation-play-state:paused}
+.marquee-content:focus-within{animation-play-state:paused}@media(hover:hover){.marquee-bar:hover .marquee-content{animation-play-state:paused}}
 .marquee-run{display:flex;flex-shrink:0}
 .marquee-run>*{font-family:"Outfit",sans-serif;font-size:11px;font-weight:600;letter-spacing:1.5px;line-height:32px;color:#fff;text-decoration:none}
 .marquee-run>*::after{content:"·";display:inline-block;padding:0 14px;color:rgba(255,255,255,.5)}
