@@ -225,7 +225,7 @@ def process(path, home):
         t = t.replace("</head>", HEAD + "\n</head>", 1)
     # versiones de los scripts compartidos (cambian con este pie)
     t = re.sub(r'/analytics\.js(\?v=\d+)?"', f'/analytics.js?v={ANALYTICS_V}"', t)
-    t = re.sub(r'/i18n\.js(\?v=\d+)?"', f'/i18n.js?v={I18N_V}"', t)
+    t = re.sub(r'(?<=")/?i18n\.js(\?v=\d+)?"', f'/i18n.js?v={I18N_V}"', t)
     if t != orig:
         open(path, "w", encoding="utf-8", newline="").write(t.replace("\n", nl))
         return True
