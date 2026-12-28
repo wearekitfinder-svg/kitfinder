@@ -952,3 +952,10 @@ function _kfIsRetro(u){try{return/^(www\.)?(retrotrojer\.dk|xn--retrotrjer-6cb\.
 function _kfVisitorCountry(ms){return new Promise(function(res){var ac=typeof AbortController!=="undefined"?new AbortController:null,t=setTimeout(function(){ac&&ac.abort(),res(null)},ms);fetch("/cdn-cgi/trace",{cache:"no-store",credentials:"omit",signal:ac?ac.signal:void 0}).then(function(r){return r.ok?r.text():""}).then(function(x){clearTimeout(t);var m=/^loc=([A-Z]{2})$/m.exec(x||"");res(m?m[1]:null)}).catch(function(){clearTimeout(t),res(null)})})}
 function kfOpenStore(u){if(!_kfIsRetro(u))return void window.open(u,"_blank");var w=window.open("about:blank","_blank");if(!w)return void window.open(u,"_blank");try{w.opener=null}catch(e){}_kfVisitorCountry(1200).then(function(c){var d=affiliateUrl(u,c);try{w.location.replace(d)}catch(e){window.open(d,"_blank")}})}
 document.addEventListener("click",function(ev){if(ev.defaultPrevented||ev.button!==0||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;var a=ev.target&&ev.target.closest&&ev.target.closest('a[href][target="_blank"]');if(!a||!_kfIsRetro(a.href))return;ev.preventDefault(),kfOpenStore(a.href)});
+// Barra negra: la linea se duplica para que de la vuelta sin huecos (la copia no la leen ni el teclado ni los lectores de pantalla)
+document.querySelectorAll('.marquee-run').forEach(function(run) {
+  var copy = run.cloneNode(true);
+  copy.setAttribute('aria-hidden', 'true');
+  copy.querySelectorAll('a').forEach(function(a) { a.tabIndex = -1; });
+  run.after(copy);
+});

@@ -166,7 +166,17 @@ function _kfLegalKey(key) { return !KF_TRANSLATE_LEGAL && /^(cookie_|(why|about|
       "footer_terms_short": "Terms",
       "footer_marks": "All trademarks belong to their respective owners.",
       "footer_aff_notice": "Kit Finder may earn a commission if you buy through our links. This doesn’t change the price you pay.",
-      "marquee_text": "THE ULTIMATE FOOTBALL SHIRT SEARCH ENGINE — 100% ORIGINAL VINTAGE & RETRO KITS — 300+ SPECIALIST STORES — SEARCH BY PHOTO WITH AI — COMPARE PRICES ACROSS EVERY CLUB, ERA & SIZE — NO FAKES, NO REPLICAS — FREE TO USE, ALWAYS",
+      "marquee_finder": "Football kit & jersey finder",
+      "marquee_original": "100% original vintage & retro football shirts",
+      "marquee_figures": "{shirts}+ shirts from {stores}+ stores",
+      "marquee_vintage_jerseys": "Vintage {team} jerseys",
+      "marquee_vintage_shirts": "Vintage {team} shirts",
+      "marquee_retro_shirts": "Retro {team} shirts",
+      "marquee_football_shirts": "{team} football shirts",
+      "marquee_shirts": "{team} shirts",
+      "marquee_worth": "What's my shirt worth?",
+      "marquee_nofakes": "No fakes, no replicas",
+      "marquee_free": "Free to use, always",
       "lsc_desc": "Long sleeve football shirts have been a staple on cold winter nights and rainy pitches for decades, from classic 1990s long-sleeve club jerseys to today's technical long sleeve kits. Browse long sleeve shirts from clubs and national teams alike, spanning vintage retro gems to the latest releases. Whether you're after an L/S classic or a modern long sleeve kit, find it here.",
       "fav_alerts_text": "Sign in and we'll email you when a shirt in your favourites drops in price or shows up in another store. Alerts are free and you can cancel any time.",
       "nl_sub_1": "The history, culture and stories behind football shirts.",
@@ -559,7 +569,7 @@ function _kfLegalKey(key) { return !KF_TRANSLATE_LEGAL && /^(cookie_|(why|about|
   var KF_INFO_PAGES = {};
 
   // ── Carga perezosa: cada idioma vive en lang/<codigo>.js ─────────────────────
-  var KF_LANG_VER = '24';
+  var KF_LANG_VER = '25';
   var _kfLangLoading = {};
   function kfLoadLanguage(code, cb) {
     if (code === 'en' || KF_TRANSLATIONS[code]) { if (cb) cb(); return; }

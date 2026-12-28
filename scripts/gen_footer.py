@@ -22,8 +22,10 @@ Uso, desde la raiz del repo:  python scripts/gen_footer.py
 """
 import datetime
 import glob
+import html
 import os
 import re
+from urllib.parse import quote
 
 import site_figures
 
@@ -31,7 +33,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOOTER_CSS_V = "12"
 FOOTER_JS_V = "5"
 ANALYTICS_V = "3"
-I18N_V = "23"
+I18N_V = "24"
 DIRS = ["blog", "teams", "clubs", "national", "leagues", "shirt-checker", "partners", "price-index", "whats-my-shirt-worth"]
 
 # nombre, enlace y logo de un solo color (24x24). Sale en el pie y en la barra negra de la portada
@@ -46,6 +48,24 @@ SOCIAL = [
      "M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"),
     ("Email", "mailto:wearekitfinder@gmail.com",
      "M4 4h16a2 2 0 0 1 2 1.6v.5l-10 6.6L2 6.1v-.5A2 2 0 0 1 4 4zm-2 4.5V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8.500l-9.450 6.230a1 1 0 0 1-1.100 0z"),
+]
+
+# Barra negra de la portada y de resultados: (clave i18n, texto en ingles, enlace, equipo).
+# Los equipos son paginas que rozan la primera pagina de Google: revisar cada mes en Search
+# Console (muchas impresiones y puesto 8-12) y cambiarlos aqui. {team}, {shirts} y {stores} se rellenan solos.
+MARQUEE = [
+    ("marquee_finder", "Football kit & jersey finder", None, None),
+    ("marquee_original", "100% original vintage & retro football shirts", None, None),
+    ("marquee_figures", "{shirts}+ shirts from {stores}+ stores", None, None),
+    ("marquee_vintage_jerseys", "Vintage {team} jerseys", "/teams/kaizer-chiefs", "Kaizer Chiefs"),
+    ("marquee_retro_shirts", "Retro {team} shirts", "/teams/southampton", "Southampton"),
+    ("marquee_football_shirts", "{team} football shirts", "/teams/cd-tenerife", "Tenerife"),
+    ("marquee_vintage_shirts", "Vintage {team} shirts", "/clubs/psg", "PSG"),
+    ("marquee_retro_shirts", "Retro {team} shirts", "/teams/psv-eindhoven", "PSV"),
+    ("marquee_shirts", "{team} shirts", "/teams/krc-genk", "KRC Genk"),
+    ("marquee_worth", "What's my shirt worth?", "/whats-my-shirt-worth", None),
+    ("marquee_nofakes", "No fakes, no replicas", None, None),
+    ("marquee_free", "Free to use, always", None, None),
 ]
 
 # Logo: cada letra es una pieza de images/logo-kf.svg (800x425): id, borde izquierdo y derecho
@@ -96,6 +116,22 @@ def social_links(size):
              f'<svg viewBox="0 0 24 24" width="{size}" height="{size}" fill="currentColor" aria-hidden="true"><path d="{d}"/></svg></a>')
         out.append(f'<!--email_off-->{a}<!--/email_off-->' if mail else a)
     return out
+
+
+def marquee_html():
+    fig = site_figures.figures()
+    out = []
+    for key, text, href, team in MARQUEE:
+        v = ""
+        if team:
+            text, v = text.replace("{team}", team), f' data-i18n-vars="team={quote(team)}"'
+        elif "{shirts}" in text:
+            text = text.replace("{shirts}", f'{fig["shirts"]:,}').replace("{stores}", str(fig["stores"]))
+            v = f' data-i18n-vars="shirts={fig["shirts"]};stores={fig["stores"]}"'
+        tag = f'a href="{href}"' if href else "span"
+        out.append(f'\n          <{tag} data-i18n="{key}"{v}>{html.escape(text, quote=False)}</{tag.split()[0]}>')
+    # app.js duplica .marquee-run para que la linea de la vuelta sin huecos
+    return '\n        <div class="marquee-run">' + "".join(out) + "\n        </div>"
 
 
 def footer_html(home):
@@ -180,6 +216,7 @@ def process(path, home):
                        lambda m: m[1] + "".join("\n      " + a for a in social_links(16)) + m[2], t, flags=re.S)
         if n != 2:
             raise SystemExit(f"index.html: esperaba 2 barras negras, hay {n}")
+        t = re.sub(r'(<div class="marquee-content">).*?(\n      </div>\n    </div>)', lambda m: m[1] + marquee_html() + m[2], t, flags=re.S)
     # head: footer.css + footer.js una sola vez. Si ya estan tal cual se dejan donde estan: moverlos al final
     # del <head> cambiaria el orden de la cascada respecto a los <style> propios de cada pagina.
     if HEAD not in t:

@@ -97,8 +97,13 @@
 .marquee-socials a{color:rgba(255,255,255,.6);display:flex;align-items:center;transition:color .2s}
 .marquee-socials a:hover{color:var(--green)}
 .marquee-track{flex:1;overflow:hidden;position:relative}
-.marquee-content{display:flex;white-space:nowrap;animation:marqueeScroll 35s linear infinite}
-.marquee-content span{font-family:"Outfit",sans-serif;font-size:11px;font-weight:600;letter-spacing:1.5px;color:#fff;padding:0 40px}
+.marquee-content{display:flex;width:max-content;white-space:nowrap;text-transform:uppercase;animation:marqueeScroll 45s linear infinite}
+.marquee-bar:hover .marquee-content,.marquee-content:focus-within{animation-play-state:paused}
+.marquee-run{display:flex;flex-shrink:0}
+.marquee-run>*{font-family:"Outfit",sans-serif;font-size:11px;font-weight:600;letter-spacing:1.5px;line-height:32px;color:#fff;text-decoration:none}
+.marquee-run>*::after{content:"·";display:inline-block;padding:0 14px;color:rgba(255,255,255,.5)}
+.marquee-run>a{transition:color .2s}
+.marquee-run>a:hover,.marquee-run>a:focus-visible{color:var(--green)}
 @keyframes marqueeScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 
 /* ── Landing adjustments for scroll ── */
@@ -192,7 +197,7 @@ body{overflow-x:hidden!important;overflow-y:auto!important;min-height:0!importan
   .marquee-bar{height:28px}
   .marquee-socials{gap:8px;padding:0 10px}
   .marquee-socials svg{width:13px;height:13px}
-  .marquee-content span{font-size:10px;letter-spacing:1px;padding:0 24px}.marquee-content{animation-duration:18s!important}
+  .marquee-run>*{font-size:10px;letter-spacing:1px;line-height:28px}.marquee-run>*::after{padding:0 10px}
   .landing-topbar{top:28px!important}
   .landing-logo-wrap{top:calc(28px + 1.2rem)!important}
   .hg-card{width:180px!important}
