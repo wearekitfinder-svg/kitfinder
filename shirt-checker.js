@@ -1,5 +1,6 @@
-// shirt-checker.js — team + player autocomplete for the Advanced Search page
+// shirt-checker.js — Advanced Search page: team, player, size, season, version and sleeve
 const TEAMS_API = 'https://kitfinder-search.wearekitfinder.workers.dev/teams';
+const PLAYERS_URL = '/shirt-players.json'; // names, counts and teams, written by scripts/gen_players.py
 const SHIRT_CHECK_API = 'https://kitfinder-search.wearekitfinder.workers.dev/shirt-check';
 
 // Translated text (kfT comes from /i18n.js; falls back to English if it didn't load)
@@ -17,50 +18,13 @@ let teamsState = 'idle'; // 'idle' | 'loading' | 'loaded' | 'error'
 let selectedTeam = null;
 let selectedPlayer = null;
 let teamDropdownOpen = false;
+let playerDropdownOpen = false;
 
-// Static list of the 128 players player_extract.py (kitfinder-automation)
-// recognizes in product titles and backfills into products.player — kept
-// as a plain array here (no /players endpoint exists on the Worker, unlike
-// /teams) since it's small, fixed, and needs no country/alias metadata: a
-// case-insensitive substring match against each full canonical name is
-// enough for the same "start typing, see suggestions" flow as teams (e.g.
-// "Mess" -> "Lionel Messi"). Must stay a byte-for-byte match with the
-// canonical names in that file's PLAYERS table (+ the ambiguous-name
-// resolvers' outputs) since the Worker's ?player= filter does a plain
-// p.player = ? equality check, not a fuzzy match.
-const PLAYERS = [
-  'Santiago Cañizares', 'Cosmin Contra', 'Sami Hyypiä', 'Patrik Andersson',
-  'Bixente Lizarazu', 'David Beckham', 'Patrick Vieira', 'Zinedine Zidane',
-  'Kily González', 'Thierry Henry', 'David Trezeguet', 'Rüştü Reçber',
-  'Carles Puyol', 'Alessandro Nesta', 'Cristian Chivu', 'Roberto Carlos',
-  'Clarence Seedorf', 'Michael Ballack', 'Damien Duff', 'Gianluigi Buffon',
-  'Paulo Ferreira', 'Paolo Maldini', 'Luís Figo', 'Pavel Nedvěd',
-  'Ruud van Nistelrooy', 'Cafu', 'Ricardo Carvalho', 'Ashley Cole',
-  'Maniche', 'Andriy Shevchenko', 'Petr Čech', 'John Terry', 'Luís García',
-  'Steven Gerrard', 'Samuel Eto\'o', 'Gianluca Zambrotta', 'Fabio Cannavaro', 'Philipp Lahm',
-  'Cesc Fàbregas', 'Kaká', 'Iker Casillas', 'Dani Alves', 'Eric Abidal',
-  'Zlatan Ibrahimović', 'Didier Drogba', 'Sergio Ramos', 'Xavi',
-  'Franck Ribéry', 'Lionel Messi', 'Fernando Torres', 'Patrice Evra',
-  'Andrés Iniesta', 'Maicon', 'Gerard Piqué', 'Wesley Sneijder',
-  'David Villa', 'Marcelo', 'Arjen Robben', 'Gareth Bale', 'Andrea Pirlo',
-  'Mesut Özil', 'Manuel Neuer', 'David Alaba', 'Marco Reus', 'Diego Godín',
-  'Toni Kroos', 'Ángel Di María', 'Paul Pogba', 'James Rodríguez', 'Neymar',
-  'Jérôme Boateng', 'Leonardo Bonucci', 'Luka Modrić', 'Antoine Griezmann',
-  'Giorgio Chiellini', 'Kevin De Bruyne', 'Eden Hazard',
-  'Marc-André ter Stegen', 'Virgil van Dijk', 'Raphaël Varane',
-  'N\'Golo Kanté', 'Kylian Mbappé', 'Alisson', 'Trent Alexander-Arnold', 'Matthijs de Ligt',
-  'Andy Robertson', 'Frenkie de Jong', 'Robert Lewandowski', 'Sadio Mané',
-  'Joshua Kimmich', 'Alphonso Davies', 'Thibaut Courtois',
-  'Antonio Rüdiger', 'Fabinho', 'Karim Benzema', 'Vinícius Júnior',
-  'Kyle Walker', 'Rúben Dias', 'Alessandro Bastoni', 'Federico Dimarco',
-  'John Stones', 'Rodri', 'Erling Haaland', 'Gregor Kobel', 'Dani Carvajal',
-  'Mats Hummels', 'Ian Maatsen', 'Marcel Sabitzer', 'Jude Bellingham',
-  'Vitinha', 'Phil Foden', 'Harry Kane', 'Gianluigi Donnarumma',
-  'Achraf Hakimi', 'Marquinhos', 'Nuno Mendes', 'Declan Rice',
-  'Lamine Yamal', 'Raphinha', 'Désiré Doué', 'Ousmane Dembélé',
-  'Michael Owen', 'Ronaldo', 'Cristiano Ronaldo', 'Ronaldinho',
-  'Thiago Silva', 'Bernardo Silva', 'Thiago',
-];
+// Players with at least one shirt listed: {name, key, count, teams}, most shirts first.
+// Loaded once, the first time the visitor opens the Player field. The names must be
+// the exact products.player values: the Worker's ?player= filter is a plain equality.
+let ALL_PLAYERS = [];
+let playersState = 'idle'; // same states as teamsState
 
 let selectedSizes = new Set();
 let selectedSeason = '';
@@ -165,6 +129,11 @@ function loadTeamsOnce() {
 // filter. Runs once, right after ALL_TEAMS is ready (loadTeamsOnce's own
 // resolution), since matching needs the id already loaded.
 function _initTeamFromUrl() {
+  var player = new URLSearchParams(window.location.search).get('player');
+  if (player) loadPlayersOnce(function () {
+    var hit = ALL_PLAYERS.find(function (x) { return x.key === scNorm(player); });
+    if (hit) { selectPlayer(hit.name); runSearch('player_link'); }
+  });
   var teamId = new URLSearchParams(window.location.search).get('team');
   if (!teamId) return;
   var team = ALL_TEAMS.find(function (t) { return t.id === teamId; });
@@ -189,94 +158,118 @@ function matchesTeam(team, q) {
   return (team.aliases || []).some(function (a) { return a.toLowerCase().includes(q); });
 }
 
-function matchesPlayer(name, q) {
-  return name.toLowerCase().includes(q);
+// "Özil", "Ozil" and "ozil" are the same thing when typing.
+function scNorm(t) {
+  return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/ı/g, 'i').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/['’.]/g, '').replace(/-/g, ' ').trim();
 }
 
-// Same input/dropdown drives both team and player suggestions: player
-// matches come from the static PLAYERS list (always available, no fetch),
-// team matches depend on teamsState like before. Results are combined into
-// one list capped at 8, teams first — mirrors how a real "team or player"
-// search would prioritize teams (the page's original purpose) while still
-// surfacing players for a name like "Messi" that matches no team.
+// file: {"teams": ["Barcelona", …], "players": [["Lionel Messi", 2231, [0, 4]], …]}
+function parsePlayers(file) {
+  return file.players.map(function (p) {
+    return { name: p[0], key: scNorm(p[0]), count: p[1], teams: p[2].map(function (i) { return file.teams[i]; }) };
+  });
+}
+
+function loadPlayersOnce(done) {
+  if (playersState === 'loaded') { if (done) done(); return; }
+  if (playersState === 'loading') return;
+  playersState = 'loading';
+  fetch(PLAYERS_URL)
+    .then(function (r) { if (!r.ok) throw new Error('bad status'); return r.json(); })
+    .then(function (file) { ALL_PLAYERS = parsePlayers(file); playersState = 'loaded'; if (done) done(); })
+    .catch(function () { playersState = 'error'; })
+    .then(function () { if (playerDropdownOpen) renderPlayerDropdown(document.getElementById('playerSearchInput').value); });
+}
+
+// Names of a team as products.team may spell them (canonical name or any alias).
+function teamKeys(team) {
+  return new Set([team.name].concat(team.aliases || []).map(scNorm));
+}
+
+// Players to suggest: only the picked team's if there is one. Names that start with the
+// typed text (any word of the name) go before the ones that just contain it; within each
+// group the order of the file, most shirts first.
+function filterPlayers(players, typed, team) {
+  const q = scNorm(typed);
+  if (team) {
+    const keys = teamKeys(team);
+    players = players.filter(function (p) { return p.teams.some(function (t) { return keys.has(scNorm(t)); }); });
+  }
+  if (!q) return players;
+  const starts = players.filter(function (p) { return (' ' + p.key).indexOf(' ' + q) !== -1; });
+  return starts.concat(players.filter(function (p) { return p.key.indexOf(q) !== -1 && starts.indexOf(p) === -1; }));
+}
+
+function dropdownMessage(dd, text) {
+  const d = document.createElement('div');
+  d.className = 'sc-team-empty';
+  d.textContent = text;
+  dd.appendChild(d);
+}
+
+function dropdownOption(dd, name, detail, onPick) {
+  const opt = document.createElement('div');
+  opt.className = 'sc-team-opt';
+  const a = document.createElement('span'), b = document.createElement('span');
+  a.textContent = name;
+  b.className = 'sc-team-country';
+  b.textContent = detail || '';
+  opt.append(a, b);
+  opt.addEventListener('mousedown', function (e) { e.preventDefault(); onPick(); });
+  dd.appendChild(opt);
+}
+
 function renderTeamDropdown(query) {
   const dd = document.getElementById('teamSearchDropdown');
   if (!dd) return;
   dd.innerHTML = '';
-
   const q = (query || '').trim().toLowerCase();
+  if (q === '') return dropdownMessage(dd, scT('sc_start_typing', 'Start typing a team…'));
+  if (teamsState === 'loading' || teamsState === 'idle') return dropdownMessage(dd, scT('sc_loading_teams', 'Loading teams…'));
+  if (teamsState === 'error') return dropdownMessage(dd, scT('sc_teams_failed', 'Could not load teams. Try again.'));
+  const results = ALL_TEAMS.filter(function (t) { return matchesTeam(t, q); }).slice(0, 8);
+  if (!results.length) return dropdownMessage(dd, scT('sc_no_teams', 'No teams found'));
+  results.forEach(function (t) { dropdownOption(dd, t.name, t.country, function () { selectTeam(t); }); });
+}
 
-  if (q === '') {
-    const d = document.createElement('div');
-    d.className = 'sc-team-empty';
-    d.textContent = scT('sc_start_typing', 'Start typing a team or player…');
-    dd.appendChild(d);
-    return;
-  }
-
-  const playerMatches = PLAYERS.filter(function (name) { return matchesPlayer(name, q); })
-    .map(function (name) { return { type: 'player', name: name }; });
-
-  let teamMatches = [];
-  let teamStatusMsg = null;
-  if (teamsState === 'loading' || teamsState === 'idle') {
-    teamStatusMsg = scT('sc_loading_teams', 'Loading teams…');
-  } else if (teamsState === 'error') {
-    teamStatusMsg = scT('sc_teams_failed', 'Could not load teams. Try again.');
-  } else {
-    teamMatches = ALL_TEAMS.filter(function (t) { return matchesTeam(t, q); })
-      .map(function (t) { return Object.assign({ type: 'team' }, t); });
-  }
-
-  const results = teamMatches.concat(playerMatches).slice(0, 8);
-
-  if (results.length === 0) {
-    const d = document.createElement('div');
-    d.className = 'sc-team-empty';
-    d.textContent = teamStatusMsg || scT('sc_no_teams', 'No teams or players found');
-    dd.appendChild(d);
-    return;
-  }
-
-  results.forEach(function (item) {
-    const opt = document.createElement('div');
-    opt.className = 'sc-team-opt';
-    if (item.type === 'player') {
-      opt.innerHTML = '<span>' + item.name + '</span><span class="sc-team-country">' + scT('sc_player', 'Player') + '</span>';
-      opt.addEventListener('mousedown', function (e) {
-        e.preventDefault();
-        selectPlayer(item.name);
-      });
-    } else {
-      opt.innerHTML = '<span>' + item.name + '</span><span class="sc-team-country">' + (item.country || '') + '</span>';
-      opt.addEventListener('mousedown', function (e) {
-        e.preventDefault();
-        selectTeam(item);
-      });
-    }
-    dd.appendChild(opt);
+function renderPlayerDropdown(query) {
+  const dd = document.getElementById('playerSearchDropdown');
+  if (!dd) return;
+  dd.innerHTML = '';
+  if (playersState === 'error') return dropdownMessage(dd, scT('sc_players_failed', 'Could not load players. Try again.'));
+  if (playersState !== 'loaded') return dropdownMessage(dd, scT('sc_loading_players', 'Loading players…'));
+  const results = filterPlayers(ALL_PLAYERS, query, selectedTeam).slice(0, 40);
+  if (!results.length) return dropdownMessage(dd, scT('sc_no_players', 'No players found'));
+  results.forEach(function (p) {
+    dropdownOption(dd, p.name, selectedTeam ? '' : p.teams[0], function () { selectPlayer(p.name); });
   });
 }
 
 function selectTeam(team) {
   selectedTeam = team;
-  selectedPlayer = null;
   document.getElementById('teamSearchInput').value = team.name;
+  // Keep the player only if he has shirts of this team.
+  if (selectedPlayer && playersState === 'loaded'
+      && !filterPlayers(ALL_PLAYERS, '', team).some(function (p) { return p.name === selectedPlayer; })) resetPlayer();
   closeTeamDropdown();
   onFiltersChanged();
 }
 
 function selectPlayer(name) {
   selectedPlayer = name;
-  selectedTeam = null;
-  document.getElementById('teamSearchInput').value = name;
-  closeTeamDropdown();
+  document.getElementById('playerSearchInput').value = name;
+  closePlayerDropdown();
   onFiltersChanged();
+}
+
+function resetPlayer() {
+  selectedPlayer = null;
+  document.getElementById('playerSearchInput').value = '';
 }
 
 function onTeamInput(value) {
   selectedTeam = null;
-  selectedPlayer = null;
   openTeamDropdown();
   renderTeamDropdown(value);
   updateFieldClearButtons();
@@ -289,6 +282,35 @@ function onTeamFocus() {
 
 function onTeamBlur() {
   closeTeamDropdown();
+}
+
+function onPlayerInput(value) {
+  selectedPlayer = null;
+  onPlayerFocus();
+  updateFieldClearButtons();
+}
+
+function onPlayerFocus() {
+  if (playersState === 'error') playersState = 'idle';
+  openPlayerDropdown();
+  loadPlayersOnce();
+  renderPlayerDropdown(selectedPlayer ? '' : document.getElementById('playerSearchInput').value);
+}
+
+function onPlayerBlur() {
+  closePlayerDropdown();
+}
+
+function openPlayerDropdown() {
+  document.getElementById('playerSearchDropdown').classList.add('open');
+  document.getElementById('playerSearchInput').classList.add('open');
+  playerDropdownOpen = true;
+}
+
+function closePlayerDropdown() {
+  document.getElementById('playerSearchDropdown').classList.remove('open');
+  document.getElementById('playerSearchInput').classList.remove('open');
+  playerDropdownOpen = false;
 }
 
 function openTeamDropdown() {
@@ -450,14 +472,14 @@ function pickSeasonPair(year) {
   onFiltersChanged();
 }
 
-// Resets all 4 fields to "any" in one go and re-runs the live count (which
+// Resets every field to "any" in one go and re-runs the live count (which
 // then reflects the global total, same as a fresh page load). Also clears
 // any results from a previous search, since they'd no longer match the
 // (now empty) filters shown on screen.
 function clearAllFilters() {
   selectedTeam = null;
-  selectedPlayer = null;
   document.getElementById('teamSearchInput').value = '';
+  resetPlayer();
 
   selectedSizes.clear();
   document.querySelectorAll('#sizeList .sc-dd-option').forEach(function (p) { p.classList.remove('active'); });
@@ -607,6 +629,7 @@ function onFiltersChanged() {
 function updateFieldClearButtons() {
   const teamVal = document.getElementById('teamSearchInput').value.trim();
   document.getElementById('teamFieldClear').classList.toggle('visible', !!teamVal);
+  document.getElementById('playerFieldClear').classList.toggle('visible', !!document.getElementById('playerSearchInput').value.trim());
   document.getElementById('sizeFieldClear').classList.toggle('visible', selectedSizes.size > 0);
   document.getElementById('seasonFieldClear').classList.toggle('visible', !!selectedSeason);
   document.getElementById('versionFieldClear').classList.toggle('visible', !!selectedVersion);
@@ -618,9 +641,15 @@ function updateFieldClearButtons() {
 function clearTeamField(e) {
   if (e) e.stopPropagation();
   selectedTeam = null;
-  selectedPlayer = null;
   document.getElementById('teamSearchInput').value = '';
   closeTeamDropdown();
+  onFiltersChanged();
+}
+
+function clearPlayerField(e) {
+  if (e) e.stopPropagation();
+  resetPlayer();
+  closePlayerDropdown();
   onFiltersChanged();
 }
 
@@ -801,12 +830,13 @@ function scCleanTypedText(text) {
 function trackAdvancedSearch(source, total) {
   if (!window.kfTrack) return;
   const f = getFilters();
-  const typed = document.getElementById('teamSearchInput').value.trim();
+  const typed = (selectedTeam ? '' : document.getElementById('teamSearchInput').value.trim())
+    || (selectedPlayer ? '' : document.getElementById('playerSearchInput').value.trim());
   window.kfTrack('advanced_search', {
     as_team: selectedTeam ? selectedTeam.name : 'any',
     as_player: selectedPlayer || 'any',
-    // Text typed but not picked from the dropdown — shows teams we're missing.
-    as_text: (!selectedTeam && !selectedPlayer) ? scCleanTypedText(typed) : 'none',
+    // Text typed but not picked from the dropdown — shows teams and players we're missing.
+    as_text: scCleanTypedText(typed),
     as_size: f.size || 'any',
     as_decade: f.season ? (Math.floor(Number(f.season) / 10) * 10) + 's' : 'any',
     as_season: f.season ? f.season + '/' + (Number(f.season) + 1) : 'any',

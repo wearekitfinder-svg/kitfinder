@@ -379,10 +379,10 @@ function _kfLegalKey(key) { return !KF_TRANSLATE_LEGAL && /^(cookie_|(why|about|
       "auth_err_too_many": "Too many attempts. Please wait a few minutes and try again.",
       "auth_err_network": "Network error. Check your connection and try again.",
       "auth_err_generic": "Something went wrong. Please try again.",
-      "sc_sub": "Pick a team or player to see how many shirts are listed and the average price.",
-      "sc_team_label": "Team or player",
-      "sc_team_ph": "Search team or player…",
-      "sc_clear_team": "Clear team or player",
+      "sc_sub": "Pick a team, a player or both to see how many shirts are listed and the average price.",
+      "sc_team_label": "Team",
+      "sc_team_ph": "Search team…",
+      "sc_clear_team": "Clear team",
       "sc_season": "Season",
       "sc_sleeve": "Sleeve",
       "sc_any_size": "Any size",
@@ -400,11 +400,16 @@ function _kfLegalKey(key) { return !KF_TRANSLATE_LEGAL && /^(cookie_|(why|about|
       "sc_across_stores": "across {n} stores",
       "sc_across_store": "across {n} store",
       "sc_avg_price": "Average price",
-      "sc_start_typing": "Start typing a team or player…",
+      "sc_start_typing": "Start typing a team…",
       "sc_loading_teams": "Loading teams…",
       "sc_teams_failed": "Could not load teams. Try again.",
-      "sc_no_teams": "No teams or players found",
+      "sc_no_teams": "No teams found",
       "sc_player": "Player",
+      "sc_player_ph": "Search player…",
+      "sc_clear_player": "Clear player",
+      "sc_loading_players": "Loading players…",
+      "sc_players_failed": "Could not load players. Try again.",
+      "sc_no_players": "No players found",
       "sc_searching": "Searching…",
       "sc_checking_history": "Checking history…",
       "sc_no_listed": "No shirts currently listed for these filters.",
@@ -569,7 +574,7 @@ function _kfLegalKey(key) { return !KF_TRANSLATE_LEGAL && /^(cookie_|(why|about|
   var KF_INFO_PAGES = {};
 
   // ── Carga perezosa: cada idioma vive en lang/<codigo>.js ─────────────────────
-  var KF_LANG_VER = '25';
+  var KF_LANG_VER = '26';
   var _kfLangLoading = {};
   function kfLoadLanguage(code, cb) {
     if (code === 'en' || KF_TRANSLATIONS[code]) { if (cb) cb(); return; }
