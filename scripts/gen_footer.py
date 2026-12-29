@@ -33,7 +33,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOOTER_CSS_V = "12"
 FOOTER_JS_V = "5"
 ANALYTICS_V = "3"
-I18N_V = "24"
+I18N_V = "25"
 DIRS = ["blog", "teams", "clubs", "national", "leagues", "shirt-checker", "partners", "price-index", "whats-my-shirt-worth"]
 
 # nombre, enlace y logo de un solo color (24x24). Sale en el pie y en la barra negra de la portada
