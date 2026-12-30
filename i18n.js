@@ -565,16 +565,15 @@ function _kfLegalKey(key) { return !KF_TRANSLATE_LEGAL && /^(cookie_|(why|about|
       "terms_h2_12": "12. Contact",
       "aff_h2_1": "1. How It Works",
       "aff_h2_2": "2. Does It Affect the Price?",
-      "aff_h2_3": "3. Our Commitment to You",
-      "aff_h2_4": "4. Which Programmes Do We Use?",
-      "aff_h2_5": "5. Transparency",
-      "aff_h2_6": "6. Questions"
+      "aff_h2_4": "3. Which Programmes Do We Use?",
+      "aff_h2_5": "4. Transparency",
+      "aff_h2_6": "5. Questions"
     }
   };
   var KF_INFO_PAGES = {};
 
   // ── Carga perezosa: cada idioma vive en lang/<codigo>.js ─────────────────────
-  var KF_LANG_VER = '26';
+  var KF_LANG_VER = '27';
   var _kfLangLoading = {};
   function kfLoadLanguage(code, cb) {
     if (code === 'en' || KF_TRANSLATIONS[code]) { if (cb) cb(); return; }
