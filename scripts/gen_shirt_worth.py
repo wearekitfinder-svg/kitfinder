@@ -69,7 +69,7 @@ def page(D):
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet"/>
 <link rel="icon" href="/images/favicon.png"/>
-<link rel="stylesheet" href="/whats-my-shirt-worth.css?v=6"/>
+<link rel="stylesheet" href="/whats-my-shirt-worth.css?v=7"/>
 <script src="/analytics.js?v=3" defer></script>
 <script src="/i18n.js?v=21" defer></script>
 <script src="/currency.js?v=1" defer></script>
