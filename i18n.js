@@ -255,9 +255,10 @@ function _kfLegalKey(key) { return !KF_TRANSLATE_LEGAL && /^(cookie_|(why|about|
       "js_shop_by_country": "Shop by Country",
       "js_continent_asia_oceania": "Asia & Oceania",
       "js_shirt_found": "<strong>{n}</strong> shirt found",
-      "worth_pop_title": "What's my shirt worth?",
-      "worth_pop_text": "Got an old football shirt? See the typical price shops are asking for it today. Free, no sign up.",
-      "worth_pop_no": "Not now",
+      "worth_pop_t1": "What's my shirt",
+      "worth_pop_t2": "worth?",
+      "worth_pop_tag": "Asking price",
+      "worth_pop_text": "Got an old football shirt? See the typical price shops are asking for it today. It's free.",
       "worth_pop_yes": "Check my shirt",
       "worth_pop_close": "Close",
       "cookie_title": "Cookies",
@@ -578,7 +579,7 @@ function _kfLegalKey(key) { return !KF_TRANSLATE_LEGAL && /^(cookie_|(why|about|
   var KF_INFO_PAGES = {};
 
   // ── Carga perezosa: cada idioma vive en lang/<codigo>.js ─────────────────────
-  var KF_LANG_VER = '28';
+  var KF_LANG_VER = '29';
   var _kfLangLoading = {};
   function kfLoadLanguage(code, cb) {
     if (code === 'en' || KF_TRANSLATIONS[code]) { if (cb) cb(); return; }
