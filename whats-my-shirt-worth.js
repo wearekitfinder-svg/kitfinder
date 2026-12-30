@@ -21,6 +21,13 @@
     return fetch(API + path).then(function (r) { if (!r.ok) throw new Error(path); return r.json(); });
   }
   // Clubs play in "2014/2015", as in Advanced Search; national teams are known by one year ("2014").
+  // Only teams and seasons with enough shirts listed for a price are offered (/team-seasons.js).
+  // Without that file every team and season is offered, and the Worker still has the last word.
+  function pricedYears(id) {
+    if (!window.KF_TEAM_SEASONS) return null;
+    return (KF_TEAM_SEASONS[id] || '').split(' ').filter(Boolean).map(function (n) { return +n + (n >= 70 ? 1900 : 2000); });
+  }
+  function hasPrice(y) { return !team || !team.years || team.years.indexOf(y) !== -1; }
   function seasonName(y) { return team && team.national ? String(y) : y + '/' + (y + 1); }
 
   // ---- drop-downs (season and type); one open at a time
@@ -50,7 +57,10 @@
   function drawSeasons() {
     var d, y, left = $('swDecades'), right = $('swYears');
     left.textContent = ''; right.textContent = '';
+    function anyIn(d) { for (var i = 0; i < 10; i++) if (hasPrice(d + i)) return true; }
+    if (decade && !anyIn(decade)) decade = 0;
     for (d = Math.floor(lastYear / 10) * 10; d >= 1970; d -= 10) {
+      if (!anyIn(d)) continue;
       (function (d) {
         var b = button(d + 's', function () { decade = decade === d ? 0 : d; drawSeasons(); $('swDecades').querySelector('[data-d="' + d + '"]').focus(); });
         b.dataset.d = d; b.setAttribute('aria-expanded', String(d === decade)); b.insertAdjacentHTML('beforeend', CHEVRON);
@@ -60,6 +70,7 @@
     right.hidden = !decade;
     $('swSeasonPanel').classList.toggle('wide', !!decade);
     for (y = Math.min(decade + 9, lastYear); decade && y >= decade; y--) {
+      if (!hasPrice(y)) continue;
       (function (y) {
         var b = button(seasonName(y), function () { season = season === y ? 0 : y; changed(); toggle('swSeason', false); $('swSeason').focus(); });
         b.setAttribute('aria-pressed', String(y === season));
@@ -137,7 +148,7 @@
     if (!teams) {
       teams = getJson('/teams').then(function (d) {
         return d.teams.map(function (t) {
-          return { id: t.id, name: t.name, national: t.type === 'seleccion', league: t.type === 'seleccion' ? 'National team' : leagueOf[t.id] || '', find: [t.name].concat(t.aliases || []).map(plain) };
+          return { id: t.id, name: t.name, national: t.type === 'seleccion', league: t.type === 'seleccion' ? 'National team' : leagueOf[t.id] || '', years: pricedYears(t.id), find: [t.name].concat(t.aliases || []).map(plain) };
         });
       });
       teams.catch(function () { teams = null; });
@@ -155,8 +166,9 @@
     if (q.length < 2) return closeList();
     loadTeams().then(function (all) {
       if (team || plain($('swTeam').value.trim()) !== q) return;
-      options = all.map(function (t) { return { t: t, r: rank(t, q) }; }).filter(function (x) { return x.r < 9; })
-        .sort(function (a, b) { return a.r - b.r || a.t.name.localeCompare(b.t.name); }).slice(0, 8).map(function (x) { return x.t; });
+      var hits = all.map(function (t) { return { t: t, r: rank(t, q) }; }).filter(function (x) { return x.r < 9; })
+        .sort(function (a, b) { return a.r - b.r || a.t.name.localeCompare(b.t.name); }).map(function (x) { return x.t; });
+      options = hits.filter(function (t) { return !t.years || t.years.length; }).slice(0, 8);
       var list = $('swList');
       list.textContent = '';
       options.forEach(function (t, i) {
@@ -166,12 +178,16 @@
         li.addEventListener('mousedown', function (e) { e.preventDefault(); pick(t); });
         list.appendChild(li);
       });
-      if (!options.length) { var none = document.createElement('li'); none.className = 'none'; none.textContent = 'No teams found'; list.appendChild(none); }
+      if (!options.length) { var none = document.createElement('li'); none.className = 'none'; none.textContent = hits.length ? 'Too few ' + hits[0].name + ' shirts listed to give a price' : 'No teams found'; list.appendChild(none); }
       list.hidden = false; active = -1;
       $('swTeam').setAttribute('aria-expanded', 'true');
     }, function () { say('We could not load the teams. Check your connection and try again.'); });
   }
-  function pick(t) { team = t; $('swTeam').value = t.name; closeList(); changed(); }
+  function pick(t) {
+    team = t; $('swTeam').value = t.name; closeList();
+    if (season && !hasPrice(season)) season = decade = 0;
+    changed();
+  }
   $('swTeam').addEventListener('focus', function () { toggle('', false); loadTeams(); });
   $('swTeam').addEventListener('input', function () { team = null; changed(); showList(); });
   $('swTeam').addEventListener('blur', closeList);
