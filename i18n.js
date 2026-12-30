@@ -533,7 +533,6 @@ function _kfLegalKey(key) { return !KF_TRANSLATE_LEGAL && /^(cookie_|(why|about|
       "contact_li_press": "Press and collaborations.",
       "contact_note": "If you are reporting an error, please include the link to the page or the shirt: it helps us fix it faster.",
       "hg_title": "Holy Grails",
-      "hg_subtitle": "Hand-picked grails from our partner stores",
       "wc_hero_title": "Long Sleeve Football Shirts",
       "wc_hero_sub": "Browse long sleeve kits from every era — from iconic vintage long sleeve jerseys to the latest releases",
       "wc_hero_cta": "Explore long sleeve kits",
@@ -580,7 +579,7 @@ function _kfLegalKey(key) { return !KF_TRANSLATE_LEGAL && /^(cookie_|(why|about|
   var KF_INFO_PAGES = {};
 
   // ── Carga perezosa: cada idioma vive en lang/<codigo>.js ─────────────────────
-  var KF_LANG_VER = '30';
+  var KF_LANG_VER = '29';
   var _kfLangLoading = {};
   function kfLoadLanguage(code, cb) {
     if (code === 'en' || KF_TRANSLATIONS[code]) { if (cb) cb(); return; }

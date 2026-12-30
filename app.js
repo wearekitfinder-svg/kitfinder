@@ -183,8 +183,8 @@ function toggleFav(a,e,n){a.preventDefault(),a.stopPropagation();const r=shopify
 /* ── Holy Grails (portada) ─────────────────────────────────────────────────
    La posicion de cada camiseta es un numero (data-pos): 0 centro, -1 y 1 las que asoman por los bordes,
    -2 y 2 justo fuera de pantalla, el resto sin pintar. styles.css hace todo el movimiento; aqui solo se
-   cambia el numero. La barra de 5 s es una animacion CSS y, al acabar, pasa a la siguiente. */
-var _hgIdx=0,_hgCards=[],_hgTotal=0,_hgHold={};
+   cambia el numero. Pasa sola cada 5 s (hgTimer). */
+var _hgIdx=0,_hgCards=[],_hgTotal=0,_hgHold={},_hgT=0;
 function hgWrap(a){return(a%_hgTotal+_hgTotal)%_hgTotal}
 function hgInit(){
   var prev=_hgCards[_hgIdx];
@@ -209,14 +209,12 @@ function hgLayout(){
     else{c.setAttribute("tabindex","-1");c.setAttribute("aria-hidden","true")}
     c.classList.toggle("hg-center",d===0);
   });
-  var n=document.getElementById("hgCount");
-  if(n)n.textContent=(_hgIdx+1)+" / "+_hgTotal;
-  hgRestartBar();
+  hgTimer();
 }
-// Barra a cero: se cambia por una copia, que empieza su animacion de nuevo. (Con animation.play() la pausa por CSS dejaria de mandar.)
-function hgRestartBar(){
-  var b=document.getElementById("hgBar");
-  if(b)b.parentNode.replaceChild(b.cloneNode(false),b);
+// Cuenta 5 s y pasa a la siguiente, salvo que haya algun motivo de pausa. Al reanudar empieza de cero.
+function hgTimer(){
+  clearTimeout(_hgT);
+  if(!Object.keys(_hgHold).length)_hgT=setTimeout(function(){hgNav(1)},5000);
 }
 function hgNav(step){
   if(!_hgTotal){hgInit();return}
@@ -233,18 +231,16 @@ function hgNav(step){
   stage.classList.add("hg-live"); // la primera colocacion va sin animar
   go();
 }
-// Motivos para parar la barra: raton encima, foco de teclado, dedo puesto, pestana oculta o seccion fuera de la vista.
+// Motivos para parar el avance: raton encima, foco de teclado, dedo puesto, pestana oculta o seccion fuera de la vista.
 function hgPause(why,on){
   if(on)_hgHold[why]=1;else delete _hgHold[why];
-  var s=document.getElementById("holyGrails");
-  if(s)s.classList.toggle("hg-paused",Object.keys(_hgHold).length>0);
+  hgTimer();
 }
 function updateHGPrices(){document.querySelectorAll("#hgStage .hg-card[data-hg-price]").forEach(function(a){var e=parseFloat(a.getAttribute("data-hg-price")),n=a.getAttribute("data-hg-currency")||"EUR",r=a.querySelector(".hg-card-price");r&&!isNaN(e)&&(r.textContent=fmtPrice(e,n))})}!function(){
-  var sec=document.getElementById("holyGrails"),wrap=document.getElementById("hgWrap"),bar=document.getElementById("hgBar");
-  if(!sec||!wrap||!bar)return;
+  var sec=document.getElementById("holyGrails"),wrap=document.getElementById("hgWrap");
+  if(!sec||!wrap)return;
   hgInit();updateHGPrices();
   window.addEventListener("load",function(){if(!_hgTotal){hgInit();updateHGPrices()}});
-  bar.parentNode.addEventListener("animationend",function(){hgNav(1)});
   wrap.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse")hgPause("hover",true)});
   wrap.addEventListener("pointerleave",function(){hgPause("hover",false)});
   sec.addEventListener("focusin",function(e){var k=true;try{k=e.target.matches(":focus-visible")}catch(x){}if(k)hgPause("focus",true)});

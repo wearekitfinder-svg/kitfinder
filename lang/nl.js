@@ -322,7 +322,6 @@ KF_TRANSLATIONS.nl = {
   "contact_li_press": "Pers en samenwerkingen.",
   "contact_note": "Meldt u een fout? Voeg dan de link naar de pagina of het shirt toe: zo kunnen we het sneller oplossen.",
   "hg_title": "Holy Grails",
-  "hg_subtitle": "Met de hand gekozen pareltjes uit onze partnerwinkels",
   "wc_hero_title": "Lange Mouw Voetbalshirts",
   "wc_hero_sub": "Bekijk lange mouw shirts uit elk tijdperk — van iconische vintage lange mouw shirts tot de nieuwste releases",
   "wc_hero_cta": "Verken lange mouw shirts",

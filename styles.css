@@ -117,21 +117,12 @@ body{overflow-x:hidden!important;overflow-y:auto!important;min-height:0!importan
 .holy-grails-section{--hg-h:clamp(300px,min(29vw,56vh),700px);--hg-w:calc(var(--hg-h)*1.2);--hg-text:134px;--hg-gap:26px;--hg-green:#0AB050;
   --hg-x1:max(calc(50vw - var(--hg-h)*.3),calc(var(--hg-h)*1.18));--hg-x2:calc(50vw + var(--hg-h)*.9);--hg-side:.86;
   --hg-spring:cubic-bezier(.34,1.45,.5,1);
-  display:grid;grid-template-columns:1fr auto;align-items:end;background:#f6f1e7;color:#14181d;padding:clamp(40px,3.4vw,64px) 0 clamp(28px,2.4vw,44px);position:relative;overflow:hidden;isolation:isolate}
+  background:#f6f1e7;color:#14181d;padding:clamp(40px,3.4vw,64px) 0 clamp(28px,2.4vw,44px);position:relative;overflow:hidden;isolation:isolate}
 @supports (transition-timing-function:linear(0,1)){
   .holy-grails-section{--hg-spring:linear(0,.02,.075,.16,.265,.382,.501,.616,.723,.817,.897,.961,1.009,1.043,1.063,1.072,1.072,1.066,1.055,1.043,1.03,1.018,1.008,1,.994,.991,.989,.989,.99,.991,.993,.995,.997,.998,1)}
 }
-.hg-head{padding-left:clamp(20px,4vw,76px)}
-.hg-title{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:clamp(46px,5.6vw,104px);line-height:.88;color:#14181d;text-align:left;letter-spacing:1px;margin:0}
-.hg-subtitle{font-size:clamp(15px,1.15vw,20px);line-height:1.4;color:#4d5258;margin-top:10px}
-.hg-subtitle::before{content:"";display:inline-block;vertical-align:middle;width:38px;height:3px;border-radius:2px;background:var(--hg-green);margin:0 12px 3px 0}
-.hg-progress{grid-area:1/2;padding:0 clamp(20px,4vw,76px) 4px 0;display:flex;align-items:center;gap:16px}
-.hg-count{font-family:"Bebas Neue",sans-serif;font-size:26px;line-height:1;letter-spacing:1px;min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
-.hg-bar{width:clamp(120px,12vw,220px);height:3px;border-radius:2px;background:rgba(20,24,29,.14);overflow:hidden}
-.hg-bar-fill{display:block;height:100%;border-radius:2px;background:var(--hg-green);transform-origin:left;animation:hgBar 5s linear both}
-.hg-paused .hg-bar-fill{animation-play-state:paused}
-@keyframes hgBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.hg-carousel-wrap{grid-area:2/1/3/-1;position:relative;margin-top:clamp(18px,1.8vw,34px);touch-action:pan-y}
+.hg-title{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:clamp(46px,5.6vw,104px);line-height:.88;color:#14181d;text-align:left;letter-spacing:1px;margin:0;padding:0 clamp(20px,4vw,76px)}
+.hg-carousel-wrap{position:relative;margin-top:clamp(18px,1.8vw,34px);touch-action:pan-y}
 .hg-stage{position:relative;height:calc(var(--hg-h) + var(--hg-gap) + var(--hg-text))}
 /* La tarjeta no lleva opacity, transform ni z-index: asi el blanco de las fotos se funde con el crema (multiply) */
 .hg-card{position:absolute;inset:0;pointer-events:none;text-decoration:none;color:inherit;outline:none;-webkit-tap-highlight-color:transparent}
@@ -170,16 +161,12 @@ body{overflow-x:hidden!important;overflow-y:auto!important;min-height:0!importan
 .hg-arrow-left{left:clamp(16px,4vw,76px)}
 .hg-arrow-right{right:clamp(16px,4vw,76px)}
 @media (max-width:700px){
-  .holy-grails-section{--hg-h:min(68vw,52vh);--hg-text:140px;--hg-gap:20px;--hg-x1:74vw;--hg-x2:120vw;grid-template-columns:1fr;padding:40px 0 34px}
+  .holy-grails-section{--hg-h:min(68vw,52vh);--hg-text:140px;--hg-gap:20px;--hg-x1:74vw;--hg-x2:120vw;padding:40px 0 34px}
   .hg-title{font-size:clamp(50px,15vw,64px)}
   .hg-carousel-wrap{margin-top:24px}
   .hg-card[data-pos="0"] .hg-card-img{translate:-3vw 0}
   .hg-card[data-pos="-1"] .hg-card-img{translate:-90vw 0}
   .hg-card-club{font-size:34px}
-  .hg-carousel-wrap{grid-area:auto}
-  .hg-progress{grid-area:auto;padding:6px 20px 0;justify-content:center}
-  .hg-count{font-size:22px;min-width:56px}
-  .hg-bar{width:46vw}
   .hg-arrow{display:none}
   .hg-zone-prev{display:none}
   .hg-zone{width:13vw}

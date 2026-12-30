@@ -322,7 +322,6 @@ KF_TRANSLATIONS.it = {
   "contact_li_press": "Stampa e collaborazioni.",
   "contact_note": "Se ci segnali un errore, includi il link alla pagina o alla maglia: ci aiuta a correggerlo prima.",
   "hg_title": "Holy Grails",
-  "hg_subtitle": "Pezzi rari scelti a mano dai nostri negozi partner",
   "wc_hero_title": "Maglie a Manica Lunga",
   "wc_hero_sub": "Esplora maglie a manica lunga di ogni epoca — dalle icone vintage alle ultime uscite",
   "wc_hero_cta": "Esplora le maglie a manica lunga",

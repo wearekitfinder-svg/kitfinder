@@ -322,7 +322,6 @@ KF_TRANSLATIONS.pl = {
   "contact_li_press": "Prasa i współpraca.",
   "contact_note": "Jeśli zgłaszasz błąd, dołącz link do strony lub koszulki – dzięki temu szybciej go naprawimy.",
   "hg_title": "Holy Grails",
-  "hg_subtitle": "Ręcznie wybrane perełki z naszych sklepów partnerskich",
   "wc_hero_title": "Koszulki piłkarskie z długim rękawem",
   "wc_hero_sub": "Przeglądaj koszulki z długim rękawem z każdej epoki — od kultowych koszulek vintage po najnowsze premiery",
   "wc_hero_cta": "Przeglądaj koszulki z długim rękawem",
