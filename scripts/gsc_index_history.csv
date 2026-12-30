@@ -11,3 +11,9 @@ date,type,total,indexed,not_indexed,main_reason
 2026-12-15,ligas,4,4,0,
 2026-12-15,hubs indice,4,4,0,
 2026-12-15,otras,9,6,3,Crawled - currently not indexed
+2026-12-30,equipos,484,221,263,Discovered - currently not indexed
+2026-12-30,clubes,25,24,1,Crawled - currently not indexed
+2026-12-30,selecciones,8,8,0,
+2026-12-30,ligas,22,22,0,
+2026-12-30,hubs indice,4,4,0,
+2026-12-30,otras,11,8,3,URL is unknown to Google
