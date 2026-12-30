@@ -29,8 +29,8 @@
     "#kfWorthPopup .kfw-t span{display:inline-block}" +
     "#kfWorthPopup .kfw-b{color:#0A9B48;font-size:115px;line-height:1.08;margin:4px 0 0}" +
     "#kfWorthPopup .kfw-s{position:relative;width:72%;margin:0 auto 16px;left:-3%}" +
-    "#kfWorthPopup .kfw-s img{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 16px rgba(0,0,0,.35))}" +
-    "#kfWorthPopup .kfw-s svg{position:absolute;overflow:visible;width:44%;right:-19%;bottom:-2%;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}" +
+    "#kfWorthPopup .kfw-s img{display:block;width:100%;height:auto}" +
+    "#kfWorthPopup .kfw-s svg{position:absolute;overflow:visible;width:44%;right:-19%;bottom:-2%}" +
     "#kfWorthPopup p{font-size:15px;line-height:1.5;color:#3a4252;margin:0 4px 16px}" +
     "#kfWorthPopup a{display:block;background:#0A9B48;color:#fff;border-radius:12px;font-weight:700;font-size:17px;line-height:50px;text-decoration:none}" +
     "#kfWorthPopup a:hover{background:#087F3B}" +
@@ -61,9 +61,9 @@
       + '<button class="kfw-x" type="button" aria-label="' + esc(t('worth_pop_close', 'Close')) + '">&times;</button>'
       + '<div class="kfw-t"><span>' + esc(t('worth_pop_t1', "What's my shirt")) + '</span></div>'
       + '<div class="kfw-t kfw-b"><span>' + esc(t('worth_pop_t2', 'worth?')) + '</span></div>'
-      + '<div class="kfw-s"><img src="/images/worth-popup-shirt.webp" width="640" height="' + H + '" alt="">'
+      + '<div class="kfw-s"><img src="/images/worth-popup-shirt.webp?v=2" width="640" height="' + H + '" alt="">'
       + '<svg viewBox="0 0 130 165" aria-hidden="true"><path d="M8 6C40 4 52 20 58 40" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>'
-      + '<g transform="translate(60 36) rotate(9)"><path d="M-22 -4L22 -4L42 16L42 108L-42 108L-42 16Z" fill="#fff"/><circle cy="13" r="6" fill="#0D1626"/>'
+      + '<g transform="translate(60 36) rotate(9)"><path d="M-22 -4L22 -4L42 16L42 108L-42 108L-42 16Z" fill="#fff" stroke="#D9CFB8" stroke-width="1"/><circle cy="13" r="6" fill="#0D1626"/>'
       + '<text y="36" font-family="Outfit,sans-serif" font-weight="700" font-size="9" letter-spacing=".5" text-anchor="middle" fill="#0D1626">' + esc(t('worth_pop_tag', 'Asking price').toUpperCase()) + '</text>'
       + '<text x="2" y="88" font-family="Anton,Impact,sans-serif" font-size="50" letter-spacing="4" text-anchor="middle" fill="#0A9B48">?€</text></g></svg></div>'
       + '<p>' + esc(t('worth_pop_text', "Got an old football shirt? See the typical price shops are asking for it today. It's free.")) + '</p>'
@@ -108,7 +108,7 @@
     tick();
     if (!shown) timer = setInterval(tick, 500);
   };
-  img.src = '/images/worth-popup-shirt.webp';
+  img.src = '/images/worth-popup-shirt.webp?v=2';
 
   function tick() {
     if (!TEST) {
