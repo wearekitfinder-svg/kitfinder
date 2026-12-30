@@ -32,8 +32,8 @@
     "#kfWorthPopup .kfw-s img{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 16px rgba(0,0,0,.35))}" +
     "#kfWorthPopup .kfw-s svg{position:absolute;overflow:visible;width:44%;right:-19%;bottom:-2%;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}" +
     "#kfWorthPopup p{font-size:15px;line-height:1.5;color:#3a4252;margin:0 4px 16px}" +
-    "#kfWorthPopup a{display:block;background:#087F3B;color:#fff;border-radius:12px;font-weight:700;font-size:17px;line-height:50px;text-decoration:none}" +
-    "#kfWorthPopup a:hover{background:#066a31}" +
+    "#kfWorthPopup a{display:block;background:#0A9B48;color:#fff;border-radius:12px;font-weight:700;font-size:17px;line-height:50px;text-decoration:none}" +
+    "#kfWorthPopup a:hover{background:#087F3B}" +
     "#kfWorthPopup .kfw-x{position:absolute;top:2px;right:2px;width:44px;height:44px;border:0;background:none;color:#0D1626;font:400 30px/44px 'Outfit',sans-serif;padding:0;cursor:pointer;z-index:2}" +
     "#kfWorthPopup a:focus-visible,#kfWorthPopup .kfw-x:focus-visible{outline:3px solid #0D1626;outline-offset:2px;border-radius:12px}";
 
@@ -55,7 +55,8 @@
     ov.setAttribute('role', 'dialog');
     ov.setAttribute('aria-modal', 'true');
     ov.setAttribute('aria-label', t('worth_pop_t1', "What's my shirt") + ' ' + t('worth_pop_t2', 'worth?'));
-    ov.style.visibility = 'hidden';
+    ov.tabIndex = -1; // recibe el foco sin marcar ningun boton
+    ov.style.cssText = 'visibility:hidden;outline:0';
     ov.innerHTML = '<div class="kfw">'
       + '<button class="kfw-x" type="button" aria-label="' + esc(t('worth_pop_close', 'Close')) + '">&times;</button>'
       + '<div class="kfw-t"><span>' + esc(t('worth_pop_t1', "What's my shirt")) + '</span></div>'
@@ -79,7 +80,7 @@
     Promise.race([fonts, late]).catch(function () {}).then(function () {
       layout();
       ov.style.visibility = '';
-      go.focus({ preventScroll: true });
+      ov.focus({ preventScroll: true });
       track('popup_view');
     });
     window.addEventListener('resize', layout);
