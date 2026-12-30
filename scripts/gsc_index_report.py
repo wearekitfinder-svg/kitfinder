@@ -16,7 +16,9 @@ import datetime
 import os
 import re
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import requests
@@ -31,7 +33,10 @@ INSPECT_URL = "https://searchconsole.googleapis.com/v1/urlInspection/index:inspe
 SCOPE = "https://www.googleapis.com/auth/webmasters.readonly"
 
 DAILY_LIMIT = 1900   # la API permite ~2.000 inspecciones al día por propiedad
-PAUSE = 0.5          # ~120/min, muy por debajo del límite de 600/min
+# Varias a la vez (2026-12-30): con 554 URLs, de una en una pasaba de los 45 min del workflow y se
+# perdia todo (21 y 28 de diciembre). 6 a la vez son ~100/min, lejos del limite de 600/min.
+WORKERS = 6
+MAX_MINUTES = 35     # pasado este tiempo no se empieza ninguna mas; las que falten conservan su ultimo dato
 HUBS = {"clubs", "teams", "national", "leagues"}
 TYPES = ["equipos", "clubes", "selecciones", "ligas", "hubs indice", "otras"]
 FOLDER_TYPE = {"teams": "equipos", "clubs": "clubes", "national": "selecciones", "leagues": "ligas"}
@@ -99,6 +104,36 @@ def inspect(session, site, url):
             continue
         sys.exit(f"URL Inspection falló {r.status_code} en {url}: {r.text[:300]}")
     sys.exit(f"URL Inspection sigue fallando tras 5 intentos en {url}")
+
+
+def inspect_all(session_for, site, urls, previous, max_minutes=MAX_MINUTES, workers=WORKERS):
+    """Inspecciona en paralelo, de la mas antigua a la mas reciente. Devuelve (filas en el orden de urls,
+    cuantas se han mirado hoy). Las que no dan tiempo salen con el dato anterior."""
+    prev = {r["url"]: r for r in previous}
+    order = sorted(urls, key=lambda u: prev.get(u, {}).get("checked", ""))
+    end = time.monotonic() + max_minutes * 60
+    done = {}
+
+    def one(u):
+        if time.monotonic() > end:
+            return
+        done[u] = inspect(session_for(), site, u)
+        if len(done) % 50 == 0:
+            print(f"  {len(done)}/{len(urls)}", flush=True)
+
+    with ThreadPoolExecutor(workers) as pool:
+        for f in [pool.submit(one, u) for u in order]:
+            f.result()
+    rows = []
+    for u in urls:
+        if u in done:
+            rows.append(done[u])
+        elif u in prev:
+            old = dict(prev[u])
+            old["indexed"] = old["indexed"] == "True"
+            old["other_canonical"] = old["other_canonical"] == "True"
+            rows.append(old)
+    return rows, len(done)
 
 
 def read_csv(path):
@@ -194,19 +229,22 @@ def main():
     if args.probe:
         urls = [urls[0], urls[len(urls) // 2], urls[-1]]
 
-    rows = []
-    for i, u in enumerate(urls, 1):
-        rows.append(inspect(session, site, u))
-        if i % 25 == 0:
-            print(f"  {i}/{len(urls)}")
-        time.sleep(PAUSE)
+    previous = read_csv(SNAPSHOT_CSV)
+    local = threading.local()
+
+    def session_for():     # una conexion por hilo
+        if not hasattr(local, "s"):
+            local.s = open_session(args.key)
+        return local.s
+
+    rows, checked = inspect_all(session_for, site, urls, previous)
+    print(f"Miradas hoy: {checked} de {len(urls)}")
 
     if args.probe:
         for r in rows:
             print(r)
         return
     today = datetime.date.today().isoformat()
-    previous = read_csv(SNAPSHOT_CSV)
     text = summary(rows, previous, today)
     print("\n" + text)
     if args.only_if_changed and previous and not any(state_changes(rows, previous)):
