@@ -242,7 +242,7 @@ function renderPlayerDropdown(query) {
   const results = filterPlayers(ALL_PLAYERS, query, selectedTeam).slice(0, 40);
   if (!results.length) return dropdownMessage(dd, scT('sc_no_players', 'No players found'));
   results.forEach(function (p) {
-    dropdownOption(dd, p.name, selectedTeam ? '' : p.teams[0], function () { selectPlayer(p.name); });
+    dropdownOption(dd, p.name, '', function () { selectPlayer(p.name); });
   });
 }
 
