@@ -243,6 +243,14 @@ function updateHGPrices(){document.querySelectorAll("#hgStage .hg-card[data-hg-p
   window.addEventListener("load",function(){if(!_hgTotal){hgInit();updateHGPrices()}});
   wrap.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse")hgPause("hover",true)});
   wrap.addEventListener("pointerleave",function(){hgPause("hover",false)});
+  // la camiseta del centro se inclina un poco hacia el raton
+  wrap.addEventListener("pointermove",function(e){
+    var c=_hgCards[_hgIdx],l=c&&c.querySelector(".hg-lift");
+    if(e.pointerType!=="mouse"||!l)return;
+    var b=c.getBoundingClientRect();
+    l.style.setProperty("--ry",((e.clientX-b.left)/b.width-.5)*44+"deg");
+    l.style.setProperty("--rx",(.4-(e.clientY-b.top)/b.height)*16+"deg");
+  });
   sec.addEventListener("focusin",function(e){var k=true;try{k=e.target.matches(":focus-visible")}catch(x){}if(k)hgPause("focus",true)});
   sec.addEventListener("focusout",function(e){if(!sec.contains(e.relatedTarget))hgPause("focus",false)});
   function vis(){hgPause("tab",document.hidden)}
