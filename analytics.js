@@ -135,17 +135,6 @@
     if (c === 'granted') loadGA();
     else if (c !== 'denied') showBanner();
 
-    // Aviso de «What's my shirt worth?» (una vez por persona). El archivo solo
-    // se pide si todavia puede hacer falta.
-    try {
-      if (!localStorage.getItem('kf_worth_popup') && !/^\/(dashboard|whats-my-shirt-worth|unsubscribe)/.test(location.pathname)) {
-        var w = document.createElement('script');
-        w.src = '/worth-popup.js?v=1';
-        w.async = true;
-        document.head.appendChild(w);
-      }
-    } catch (e) {}
-
     // Medir clics en "View in store" y en las tarjetas Holy Grails de la portada
     // (a.hg-card, tienda en data-hg-store). Los clics desde Favoritos los manda
     // app.js, porque abren con window.open y no son enlaces.
