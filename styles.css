@@ -139,7 +139,7 @@ body{overflow-x:hidden!important;overflow-y:auto!important;min-height:0!importan
 /* la del centro se mece despacio, como colgada de una percha */
 .hg-card.hg-center .hg-lift{transform-origin:50% 12%;animation:hgSway 4.6s ease-in-out .9s infinite}
 @keyframes hgSway{0%,100%{rotate:0deg;translate:0 0}25%{rotate:1.6deg;translate:0 -5px}50%{rotate:0deg;translate:0 -10px}75%{rotate:-1.6deg;translate:0 -5px}}
-.hg-lift::before{content:"";position:absolute;left:12%;right:12%;bottom:-7%;height:13%;background:radial-gradient(closest-side,rgba(40,32,16,.34),rgba(40,32,16,0));opacity:0;transition:opacity .35s}
+.hg-lift::before{content:"";position:absolute;left:20%;right:20%;bottom:-4%;height:7%;background:radial-gradient(closest-side,rgba(40,32,16,.34),rgba(40,32,16,0));opacity:0;transition:opacity .35s}
 .hg-card-img img{position:absolute;left:50%;top:50%;height:calc(var(--k,1.25)*100%);width:auto;max-width:none;transform:translate(calc(-50% + var(--ox,0)*var(--hg-h)),calc(-50% + var(--oy,0)*var(--hg-h)));filter:brightness(1.03) contrast(1.04)}
 .hg-card-body{position:absolute;top:calc(var(--hg-h) + var(--hg-gap));left:50%;width:max-content;max-width:calc(100% - 32px);height:var(--hg-text);transform:translate(-50%,14px);opacity:0;visibility:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;z-index:3}
 .hg-live .hg-card-body{transition:opacity .22s ease-in,transform .3s ease-in,visibility 0s .3s}
