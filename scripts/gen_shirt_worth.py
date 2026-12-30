@@ -75,8 +75,9 @@ def page(D):
 <script src="/currency.js?v=1" defer></script>
 <script src="/team-leagues.js?v=1" defer></script>
 <script src="/team-decades.js?v=1" defer></script>
+<script src="/team-seasons.js?v=1" defer></script>
 <script src="/shirt-photo.js?v=1" defer></script>
-<script src="/whats-my-shirt-worth.js?v=7" defer></script>
+<script src="/whats-my-shirt-worth.js?v=8" defer></script>
 </head>
 <body>
 <main class="sw-page">
@@ -124,7 +125,7 @@ def page(D):
     </details>
     <p class="sw-foot"><a href="/price-index">Prices by team</a></p>
     <details><summary>How we work it out{chev}</summary>
-      <p>The price is the median of the same shirt in shops today, with at least 12 listings from 3 shops. The bar leaves out the cheapest and the most expensive quarter. Kids', women's, signed and match worn shirts and remakes do not count.</p>
+      <p>The price is the median of the same shirt in shops today, with at least 12 listings from 3 shops. Teams and seasons with fewer are not on the list. The bar leaves out the cheapest and the most expensive quarter. Kids', women's, signed and match worn shirts and remakes do not count.</p>
     </details>
   </article>
 </main>
