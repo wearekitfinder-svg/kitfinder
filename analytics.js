@@ -135,6 +135,19 @@
     if (c === 'granted') loadGA();
     else if (c !== 'denied') showBanner();
 
+    // Aviso de «What's my shirt worth?», del 1 de enero al 1 de febrero de 2027 (worth-popup.js).
+    // Con #worth-popup al final de la direccion se puede ver antes de tiempo.
+    try {
+      var n = Date.now(), test = location.hash === '#worth-popup';
+      if (test || (n >= Date.UTC(2026, 11, 31, 23) && n < Date.UTC(2027, 0, 31, 23) && !localStorage.getItem('kf_worth_2027') &&
+          !/^\/(dashboard|whats-my-shirt-worth|unsubscribe)/.test(location.pathname))) {
+        var w = document.createElement('script');
+        w.src = '/worth-popup.js?v=2';
+        w.async = true;
+        document.head.appendChild(w);
+      }
+    } catch (e) {}
+
     // Medir clics en "View in store" y en las tarjetas Holy Grails de la portada
     // (a.hg-card, tienda en data-hg-store). Los clics desde Favoritos los manda
     // app.js, porque abren con window.open y no son enlaces.
