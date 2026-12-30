@@ -142,7 +142,7 @@
       if (test || (n >= Date.UTC(2026, 11, 31, 23) && n < Date.UTC(2027, 0, 31, 23) && !localStorage.getItem('kf_worth_2027') &&
           !/^\/(dashboard|whats-my-shirt-worth|unsubscribe)/.test(location.pathname))) {
         var w = document.createElement('script');
-        w.src = '/worth-popup.js?v=2';
+        w.src = '/worth-popup.js?v=3';
         w.async = true;
         document.head.appendChild(w);
       }
