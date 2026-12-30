@@ -322,6 +322,7 @@ KF_TRANSLATIONS.es = {
   "contact_li_press": "Prensa y colaboraciones.",
   "contact_note": "Si nos avisas de un error, incluye el enlace a la página o a la camiseta: así lo arreglamos antes.",
   "hg_title": "Los Santos Griales",
+  "hg_subtitle": "Joyas elegidas a mano de nuestras tiendas colaboradoras",
   "wc_hero_title": "Camisetas de Manga Larga",
   "wc_hero_sub": "Explora camisetas de manga larga de todas las épocas — desde iconos vintage de manga larga hasta los últimos lanzamientos",
   "wc_hero_cta": "Explorar camisetas de manga larga",

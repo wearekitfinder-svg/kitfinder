@@ -322,6 +322,7 @@ KF_TRANSLATIONS.pt = {
   "contact_li_press": "Imprensa e colaborações.",
   "contact_note": "Se nos avisares de um erro, inclui o link da página ou da camisola: ajuda-nos a corrigi-lo mais depressa.",
   "hg_title": "Holy Grails",
+  "hg_subtitle": "Relíquias escolhidas a dedo nas nossas lojas parceiras",
   "wc_hero_title": "Camisolas de Manga Comprida",
   "wc_hero_sub": "Explora camisolas de manga comprida de todas as épocas — de ícones vintage aos últimos lançamentos",
   "wc_hero_cta": "Explorar camisolas de manga comprida",

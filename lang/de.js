@@ -322,6 +322,7 @@ KF_TRANSLATIONS.de = {
   "contact_li_press": "Presse und Kooperationen.",
   "contact_note": "Wenn du einen Fehler meldest, füge bitte den Link zur Seite oder zum Trikot hinzu – so können wir ihn schneller beheben.",
   "hg_title": "Holy Grails",
+  "hg_subtitle": "Handverlesene Schätze aus unseren Partnershops",
   "wc_hero_title": "Langarm-Trikots",
   "wc_hero_sub": "Entdecke Langarm-Trikots aus jeder Epoche — von legendären Vintage-Langarmtrikots bis zu den neuesten Modellen",
   "wc_hero_cta": "Langarm-Trikots entdecken",

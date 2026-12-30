@@ -322,6 +322,7 @@ KF_TRANSLATIONS.fr = {
   "contact_li_press": "Presse et collaborations.",
   "contact_note": "Si vous signalez une erreur, indiquez le lien de la page ou du maillot : cela nous aide à la corriger plus vite.",
   "hg_title": "Holy Grails",
+  "hg_subtitle": "Des pièces rares choisies à la main chez nos boutiques partenaires",
   "wc_hero_title": "Maillots Manches Longues",
   "wc_hero_sub": "Parcourez des maillots à manches longues de toutes les époques — des icônes vintage aux dernières sorties",
   "wc_hero_cta": "Explorer les maillots manches longues",
