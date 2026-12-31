@@ -22,28 +22,29 @@ vec3 cl(vec2 u){vec2 n=vec2(NN.),p=u*n-.5,f=fract(p);p-=f;vec2 a=f*f*f/6.,b=(1.+
  vec2 g0=d+c,g1=b+a,h0=(p-.5+c/g0)/n,h1=(p+1.5+a/g1)/n;
  return (texture(D,h0).rgb*g0.x+texture(D,vec2(h1.x,h0.y)).rgb*g1.x)*g0.y+(texture(D,vec2(h0.x,h1.y)).rgb*g0.x+texture(D,h1).rgb*g1.x)*g1.y;}
 void main(){
- if(sh>.5){vec2 v=(uv-.5)*1.12+.5;float s=0.;for(int i=0;i<12;i++){float a=float(i)*2.4,r=.006+.022*sqrt(float(i)/12.);vec2 z=v+vec2(cos(a),sin(a))*r;vec2 n=smoothstep(vec2(0.),vec2(.012),z)*smoothstep(vec2(0.),vec2(.012),1.-z);s+=mk(z,4.)*n.x*n.y;}s/=12.;
+ if(sh>.5){vec2 v=(uv-.5)*1.12+.5;float s=0.;for(int i=0;i<7;i++){float a=float(i)*2.4,r=.006+.022*sqrt(float(i)/7.);vec2 z=v+vec2(cos(a),sin(a))*r;vec2 n=smoothstep(vec2(0.),vec2(.012),z)*smoothstep(vec2(0.),vec2(.012),1.-z);s+=mk(z,4.)*n.x*n.y;}s/=7.;
   s=smoothstep(.05,1.,s);o=vec4(vec3(.16,.12,.06)*s*.3,s*.3);return;}
  // --- tela: desplazamiento (xy) y altura (z) en radios de dedo; de ahi salen las arrugas y la pendiente
+ if(mk(uv,5.)<.004)discard;
  vec2 k2=vec2(asp,1.)/R,uu=uv,sl=vec2(0.);float act=0.;
  if(R>0.){
-  float e=.09;vec2 ex=vec2(e/k2.x,0.),ey=vec2(0.,e/k2.y);
-  vec3 q0=cl(uv),qx=(cl(uv+ex)-cl(uv-ex))/(2.*e),qy=(cl(uv+ey)-cl(uv-ey))/(2.*e);
+  float e=.07;vec2 ex=vec2(e/k2.x,0.),ey=vec2(0.,e/k2.y);
+  vec3 q0=cl(uv),qx=(cl(uv+ex)-q0)/e,qy=(cl(uv+ey)-q0)/e;
   vec2 P=uv*k2;sl=vec2(qx.z,qy.z);
   // donde la tela se junta salen pliegues, cruzados a la direccion en que se junta
   for(int i=0;i<4;i++){float a=float(i)*.7854;vec2 d=vec2(cos(a),sin(a)),t=vec2(-d.y,d.x);
-   float cmp=-(d.x*d.x*qx.x+d.x*d.y*(qx.y+qy.x)+d.y*d.y*qy.y);cmp=max(cmp-.02,0.);cmp=cmp/(1.+1.6*cmp);
+   float cmp=-(d.x*d.x*qx.x+d.x*d.y*(qx.y+qy.x)+d.y*d.y*qy.y);cmp=max(cmp-.02,0.);if(cmp<=0.)continue;cmp=cmp/(1.+1.6*cmp);
    float x=dot(P,d),y=dot(P,t),ph=x*17.+1.5*sin(y*1.7+float(i)*2.1)+.9*sin(y*3.9+x*1.3+float(i));
    float am=.72+.38*sin(y*2.3+x*.9+float(i)*3.);
    sl+=d*cos(ph+.75*sin(ph))*cmp*am*2.7;}
   act=clamp(length(sl)*1.6,0.,1.);
   // cerca del contorno la tela cede menos: la silueta respira, pero no pierde la forma
-  vec2 z=.045/vec2(asp,1.);float in2=.25*(mk(uv+z,4.6)+mk(uv-z,4.6)+mk(uv+vec2(z.x,-z.y),4.6)+mk(uv+vec2(-z.x,z.y),4.6));
-  uu=uv-(q0.xy*mix(.22,1.,smoothstep(.3,1.,in2))+sl*.042)/k2;}
+  vec2 z=.05/vec2(asp,1.);float in2=.25*(mk(uv+z,5.4)+mk(uv-z,5.4)+mk(uv+vec2(z.x,-z.y),5.4)+mk(uv+vec2(-z.x,z.y),5.4));
+  uu=uv-(q0.xy*mix(.42,1.,smoothstep(.2,1.,in2))+sl*.042)/k2;}
  float m=mk(uu,0.);if(m<.02||min(uu.x,uu.y)<0.||max(uu.x,uu.y)>1.)discard;
  vec3 c=texture(C,uu).rgb;
  float a=max(smoothstep(.35,.75,m),smoothstep(.08,.2,m)*clamp((.93-min(c.r,min(c.g,c.b)))*3.,0.,1.));
- float l=dot(c,Y),f=l-dot(bl(uu,1.),Y),w=l-dot(bl(uu,3.6),Y);
+ float l=dot(c,Y),f=l-dot(textureLod(C,uu,1.6).rgb,Y),w=l-dot(bl(uu,3.6),Y);
  float in_=smoothstep(.6,1.,mk(uu,3.));
  f=clamp(f,-.09,.09);float wc=sign(w)*max(abs(w)-.004,0.)*exp(-pow(abs(w)/.05,2.));
  float hi=clamp((1.-l)*5.,0.,1.);
@@ -96,7 +97,7 @@ function cloth(dt,gx,gy){
  for(i=0,j=0;i<F.length;i+=4,j+=3){F[i]+=dt*V[j];F[i+1]+=dt*V[j+1];F[i+2]+=dt*V[j+2];var h=Math.abs(F[i])+Math.abs(F[i+1])+Math.abs(F[i+2]);if(h>mx2)mx2=h}
  quiet=mx2<.0015&&cur.f<.004;if(quiet)calm()}
 function load(u){return new Promise(function(ok,no){var i=new Image();i.crossOrigin="anonymous";i.onload=function(){ok(i)};i.onerror=no;i.src=u})}
-var S=new Map(),still=matchMedia("(prefers-reduced-motion: reduce)").matches,mx=null,my=0,vis=true,live=0,off=false;
+var S=new Map(),still=matchMedia("(prefers-reduced-motion: reduce)").matches,mx=null,my=0,qual=1,vis=true,live=0,off=false;
 function pos(c){var p=c.getAttribute("data-pos");return p===null||p==="x"?9:+p}
 function side(p){return Math.max(-1,Math.min(1,p))}
 function drop(c,s){if(s.c)gl.deleteTexture(s.c);if(s.r)gl.deleteTexture(s.r);if(s.cv)s.cv.remove();c.classList.remove("hg-3d");S.delete(c)}
@@ -111,7 +112,7 @@ function want(c){
   live=performance.now()+400;draw(c,s,performance.now());c.classList.add("hg-3d")
  }).catch(function(){})}
 function draw(c,s,now,R){
- var p=pos(c),t=now/1000,ch=s.cv.clientHeight,H=Math.round(ch*Math.min(devicePixelRatio||1,2)),W=Math.round(H*s.a),z=Math.max(H,W)/MAX;if(!ch)return;
+ var p=pos(c),t=now/1000,ch=s.cv.clientHeight,H=Math.round(ch*Math.min(devicePixelRatio||1,2)*(p?1:qual)),W=Math.round(H*s.a),z=Math.max(H,W)/MAX;if(!ch)return;
  if(z>1){H=Math.floor(H/z);W=Math.floor(W/z)}
  if(s.cv.width!==W||s.cv.height!==H){s.cv.width=W;s.cv.height=H}
  var ty=p?side(p)*-.2:still?0:mx===null?Math.sin(t*.8)*.035:mx*.035,tx=p||still?0:mx===null?0:my*.02,f=still?1:.09;
@@ -126,10 +127,13 @@ function draw(c,s,now,R){
  s.g.clearRect(0,0,W,H);s.g.drawImage(GLC,0,0,W,H,0,0,W,H)}
 // donde esta el raton sobre la foto, en radios de dedo
 function geo(s){var h=s.cv.clientHeight/1.15,b=s.cv.getBoundingClientRect(),R=Math.min(150,h*.24);return{h:h,w:h*s.a,cx:b.left+b.width/2,cy:b.top+b.height/2,R:R}}
+// si el ordenador va justo, la del centro se dibuja un poco mas pequena para no perder fluidez
+var slow=0,qseen=0;
+function pace(ms){if(ms>60)return;slow+=(ms-slow)*.05;if(++qseen>90&&slow>21&&qual>.75){qual=Math.max(.75,qual-.125);qseen=0}}
 var last="",prev=0,idx=-1,touch=matchMedia("(hover: none)").matches,ptr=null;
 function center(now){
  // un paso de la tela para la camiseta del centro; devuelve el radio (0 = sin deformar)
- var c=_hgCards[_hgIdx],s=c&&S.get(c),dt=Math.min(.05,Math.max(.001,(now-prev)/1000));prev=now;
+ var c=_hgCards[_hgIdx],s=c&&S.get(c),dt=Math.min(.05,Math.max(.001,(now-prev)/1000));if(prev)pace(now-prev);prev=now;
  if(!s||!s.g||still)return 0;
  if(idx!==s){idx=s;calm();s.gm=null}
  var g=geo(s);tm+=dt;
