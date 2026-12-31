@@ -18,7 +18,7 @@ vec3 bl(vec2 u,float l){vec2 e=px*exp2(l)*.75;return .25*(textureLod(C,u+vec2(e.
 const vec3 Y=vec3(.299,.587,.114);
 void main(){
  vec2 g=abs(uv-.5);
- if(sh>.5){float s=0.;for(int i=0;i<12;i++){float a=float(i)*2.4,r=.006+.022*sqrt(float(i)/12.);s+=mk(uv+vec2(cos(a),sin(a))*r,4.);}s/=12.;
+ if(sh>.5){vec2 v=(uv-.5)*1.12+.5;float s=0.;for(int i=0;i<12;i++){float a=float(i)*2.4,r=.006+.022*sqrt(float(i)/12.);vec2 z=v+vec2(cos(a),sin(a))*r;vec2 n=smoothstep(vec2(0.),vec2(.012),z)*smoothstep(vec2(0.),vec2(.012),1.-z);s+=mk(z,4.)*n.x*n.y;}s/=12.;
   s=smoothstep(.05,1.,s);o=vec4(vec3(.16,.12,.06)*s*.3,s*.3);return;}
  float m=mk(uv,0.);if(m<.02||g.x>.5||g.y>.5)discard;
  vec3 c=texture(C,uv).rgb;
@@ -27,10 +27,10 @@ void main(){
  float l=dot(c,Y),f=l-dot(bl(uv,1.),Y),w=l-dot(bl(uv,3.6),Y);
  float in_=smoothstep(.6,1.,mk(uv,3.));
  // detalle fino (puntadas, trama) y medio (pliegues, marca de agua). Lo medio se limita para no tocar los dibujos fuertes
- f=clamp(f,-.09,.09);float wc=sign(w)*max(abs(w)-.004,0.)*exp(-pow(abs(w)/.09,2.));
+ f=clamp(f,-.09,.09);float wc=sign(w)*max(abs(w)-.004,0.)*exp(-pow(abs(w)/.05,2.));
  float hi=clamp((1.-l)*5.,0.,1.);
  float band=exp(-pow((uv.x*asp+uv.y*.35-lp)/.3,2.));
- float k=1.+det*in_*(f*2.1+wc*(1.1+2.4*band))/(.25+l);
+ float k=1.+det*in_*(f*2.1+wc*(1.+2.6*band))/(.25+l);
  if(k>1.)k=1.+(k-1.)*hi; // en lo blanco no se aclara: evita cercos alrededor de los logos
  vec3 r=c*clamp(k,.72,1.35);
  r+=band*in_*det*(.035*(1.-l)+max(wc,0.)*.55*hi)*vec3(1.,.985,.95);
@@ -73,7 +73,7 @@ function draw(c,s,now){
  gl.viewport(0,MAX-H,W,H);gl.scissor(0,MAX-H,W,H);gl.enable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,s.c);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,s.r);
  gl.uniform2f(U.rot,s.y,s.x);gl.uniform1f(U.asp,s.a);gl.uniform2f(U.px,s.p[0],s.p[1]);gl.uniform1f(U.lp,lp);gl.uniform1f(U.det,.35+.65*s.d);gl.uniform1f(U.sat,.62+.38*s.d);
- gl.uniform1f(U.sh,1);gl.uniform3f(U.off,.018-s.y*.12,-.035,.99);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ gl.uniform1f(U.sh,1);gl.uniform3f(U.off,.018-s.y*.12,-.035,1.11);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
  gl.uniform1f(U.sh,0);gl.uniform3f(U.off,0,0,1);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
  s.g.clearRect(0,0,W,H);s.g.drawImage(GLC,0,0,W,H,0,0,W,H)}
 var last="";
