@@ -37,7 +37,9 @@ void main(){
    float am=.72+.38*sin(y*2.3+x*.9+float(i)*3.);
    sl+=d*cos(ph+.75*sin(ph))*cmp*am*2.7;}
   act=clamp(length(sl)*1.6,0.,1.);
-  uu=uv-(q0.xy+sl*.042)/k2;}
+  // cerca del contorno la tela cede menos: la silueta respira, pero no pierde la forma
+  vec2 z=.045/vec2(asp,1.);float in2=.25*(mk(uv+z,4.6)+mk(uv-z,4.6)+mk(uv+vec2(z.x,-z.y),4.6)+mk(uv+vec2(-z.x,z.y),4.6));
+  uu=uv-(q0.xy*mix(.22,1.,smoothstep(.3,1.,in2))+sl*.042)/k2;}
  float m=mk(uu,0.);if(m<.02||min(uu.x,uu.y)<0.||max(uu.x,uu.y)>1.)discard;
  vec3 c=texture(C,uu).rgb;
  float a=max(smoothstep(.35,.75,m),smoothstep(.08,.2,m)*clamp((.93-min(c.r,min(c.g,c.b)))*3.,0.,1.));
