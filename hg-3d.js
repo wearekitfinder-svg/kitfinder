@@ -129,7 +129,7 @@ function draw(c,s,now,R){
 function geo(s){var h=s.cv.clientHeight/1.15,b=s.cv.getBoundingClientRect(),R=Math.min(150,h*.24);return{h:h,w:h*s.a,cx:b.left+b.width/2,cy:b.top+b.height/2,R:R}}
 // si el ordenador va justo, la del centro se dibuja un poco mas pequena para no perder fluidez
 var slow=0,qseen=0;
-function pace(ms){if(ms>60)return;slow+=(ms-slow)*.05;if(++qseen>90&&slow>21&&qual>.75){qual=Math.max(.75,qual-.125);qseen=0}}
+function pace(ms){if(ms>40)return;slow+=(ms-slow)*.05;if(++qseen>90&&slow>23&&qual>.75){qual=Math.max(.75,qual-.125);qseen=0}}
 var last="",prev=0,idx=-1,touch=matchMedia("(hover: none)").matches,ptr=null;
 function center(now){
  // un paso de la tela para la camiseta del centro; devuelve el radio (0 = sin deformar)
