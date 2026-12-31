@@ -2,6 +2,6 @@
 .hg-cv{position:absolute;left:50%;top:50%;height:calc(var(--k,1.25)*115%);width:auto;max-width:none;transform:translate(calc(-50% + var(--ox,0)*var(--hg-h)),calc(-50% + var(--oy,0)*var(--hg-h)))}
 .hg-3d .hg-card-img img{visibility:hidden}.hg-3d .hg-card-img{mix-blend-mode:normal}.hg-3d .hg-lift::before{display:none}
 .hg-flat .hg-cv{display:none}.hg-flat .hg-3d .hg-card-img img{visibility:visible}.hg-flat .hg-3d .hg-card-img{mix-blend-mode:multiply}.hg-flat .hg-3d .hg-lift::before{display:block}
-@media(hover:hover){.holy-grails-section:not(.hg-flat) .hg-3d.hg-center:hover .hg-lift{transform:translateY(-6px) scale(1.03)}}
+@media(hover:hover){.holy-grails-section:not(.hg-flat) .hg-3d.hg-center:hover .hg-lift{transform:none}.holy-grails-section:not(.hg-flat) .hg-carousel-wrap:hover .hg-3d.hg-center .hg-lift{animation-play-state:paused}}
 .hg-3d-btn{position:absolute;z-index:9;top:clamp(20px,3.6vw,64px);right:clamp(16px,4vw,76px);height:44px;padding:0 18px;border-radius:22px;border:1.5px solid rgba(20,24,29,.25);background:#fff;font:700 16px Outfit,sans-serif;color:#14181d;cursor:pointer}
 .hg-3d-btn[aria-pressed=true]{background:#0AB050;border-color:#0AB050;color:#fff}
