@@ -114,7 +114,7 @@ body{overflow-x:hidden!important;overflow-y:auto!important;min-height:0!importan
 .landing-logo-wrap{top:calc(32px + 1.2rem)!important}
 
 /* ── Holy Grails Section ── */
-.holy-grails-section{--hg-h:clamp(300px,min(35vw,64vh),860px);--hg-w:calc(var(--hg-h)*1.2);--hg-text:172px;--hg-gap:26px;--hg-green:#0AB050;
+.holy-grails-section{--hg-h:clamp(300px,min(35vw,64vh),860px);--hg-w:calc(var(--hg-h)*1.2);--hg-text:0px;--hg-gap:30px;--hg-green:#0AB050;
   --hg-x1:max(calc(50vw - var(--hg-h)*.42),calc(var(--hg-h)*1.13 + 2vw));--hg-x2:calc(var(--hg-x1) + var(--hg-h)*1.1);--hg-side:.86;
   --hg-spring:cubic-bezier(.34,1.45,.5,1);
   background:#f6f1e7;color:#14181d;padding:clamp(40px,3.4vw,64px) 0 clamp(28px,2.4vw,44px);position:relative;overflow:hidden;isolation:isolate}
@@ -141,17 +141,26 @@ body{overflow-x:hidden!important;overflow-y:auto!important;min-height:0!importan
 @keyframes hgSway{0%,100%{rotate:0deg;translate:0 0}25%{rotate:1.6deg;translate:0 -5px}50%{rotate:0deg;translate:0 -10px}75%{rotate:-1.6deg;translate:0 -5px}}
 .hg-lift::before{content:"";position:absolute;left:20%;right:20%;bottom:-4%;height:7%;background:radial-gradient(closest-side,rgba(40,32,16,.34),rgba(40,32,16,0));opacity:0;transition:opacity .35s}
 .hg-card-img img{position:absolute;left:50%;top:50%;height:calc(var(--k,1.25)*100%);width:auto;max-width:none;transform:translate(calc(-50% + var(--ox,0)*var(--hg-h)),calc(-50% + var(--oy,0)*var(--hg-h)));filter:brightness(1.03) contrast(1.04)}
-.hg-card-body{position:absolute;top:calc(var(--hg-h) + var(--hg-gap));left:50%;width:max-content;max-width:calc(100% - 32px);height:var(--hg-text);transform:translate(-50%,14px);opacity:0;visibility:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;z-index:3}
-.hg-live .hg-card-body{transition:opacity .22s ease-in,transform .3s ease-in,visibility 0s .3s}
-.hg-card.hg-center .hg-card-body{opacity:1;visibility:visible;transform:translate(-50%,0)}
-.hg-live .hg-card.hg-center .hg-card-body{transition:opacity .4s ease-out .2s,transform .55s cubic-bezier(.22,1,.36,1) .2s,visibility 0s .1s}
-.hg-card.hg-center .hg-card-img,.hg-card.hg-center .hg-card-body{pointer-events:auto;cursor:pointer}
-.hg-card-club{font-family:"Bebas Neue",sans-serif;font-size:clamp(32px,2.5vw,46px);line-height:1;letter-spacing:.5px;color:#14181d}
-.hg-card-season{font-size:16px;line-height:1.3;color:#4d5258;font-weight:500;margin-top:4px}
-.hg-card-meta{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
-.hg-card-size{font-size:14px;font-weight:600;line-height:1;padding:7px 11px;border-radius:999px;border:1.5px solid rgba(20,24,29,.28)}
-.hg-card-price{margin-top:12px;font-size:30px;font-weight:700;line-height:1;white-space:nowrap}
-.hg-card-store-badge{font-size:14px;font-weight:600;line-height:1.15;color:#fff;background:#0AB050;padding:7px 14px;border-radius:999px}
+/* Texto a los lados de la camiseta: equipo a la izquierda, precio y tienda a la derecha (--tl y --tr: hasta donde llega la tela) */
+.hg-card-body{position:absolute;top:calc(var(--hg-h)*.64);left:50%;width:0;opacity:0;visibility:hidden;z-index:3}
+.hg-card-body>span{position:absolute;width:calc(var(--hg-h)*.4)}
+.hg-card-club,.hg-card-line{right:calc(var(--hg-h)*(var(--tl,.4) + .045));text-align:right}
+.hg-card-price,.hg-card-body>.hg-card-store-badge{left:calc(var(--hg-h)*(var(--tr,.4) + .045))}
+.hg-live .hg-card-body{transition:opacity .2s ease-in,visibility 0s .2s}
+.hg-card.hg-center .hg-card-body{opacity:1;visibility:visible}
+.hg-live .hg-card.hg-center .hg-card-body{transition:opacity .4s ease-out .2s,visibility 0s .1s}
+.hg-live .hg-center .hg-card-club,.hg-live .hg-center .hg-card-line{animation:hgInL .65s cubic-bezier(.2,1,.3,1) .22s both}
+.hg-live .hg-center .hg-card-price,.hg-live .hg-center .hg-card-store-badge{animation:hgInR .65s cubic-bezier(.2,1,.3,1) .22s both}
+@keyframes hgInL{from{transform:translateX(40px)}to{transform:none}}
+@keyframes hgInR{from{transform:translateX(-40px)}to{transform:none}}
+.hg-card.hg-center .hg-card-img,.hg-card.hg-center .hg-card-body>span{pointer-events:auto;cursor:pointer}
+.hg-card-club{bottom:0;font-family:"Bebas Neue",sans-serif;font-size:calc(var(--hg-h)*.08);line-height:.95;letter-spacing:.5px;color:#14181d;text-wrap:balance}
+.hg-card-body>.hg-card-line{width:calc(var(--hg-h)*.52)}
+.hg-card-line{top:10px;font-size:clamp(15px,1.15vw,18px);line-height:1.35;color:#14181d;font-weight:500}
+.hg-card-sz{white-space:nowrap}
+.hg-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#0AB050;vertical-align:middle;margin:0 9px 0 5px}
+.hg-card-price{bottom:0;font-size:36px;font-weight:700;line-height:1;white-space:nowrap}
+.hg-card-body>.hg-card-store-badge{top:10px;width:max-content;font-size:14px;font-weight:600;line-height:1.15;color:#fff;background:#0AB050;padding:7px 14px;border-radius:999px}
 @media (hover:hover){.hg-card.hg-center:hover .hg-lift{transform:perspective(1100px) translateY(-8px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.03)}.hg-card.hg-center:hover .hg-lift::before{opacity:1}}
 .hg-card:focus-visible .hg-card-body{outline:3px solid #0AB050;outline-offset:6px;border-radius:10px}
 .hg-zone{position:absolute;top:0;height:var(--hg-h);width:calc(50vw - var(--hg-w)*.5 - 24px);max-width:calc(var(--hg-h)*.82);cursor:pointer;z-index:4;-webkit-tap-highlight-color:transparent}
@@ -164,18 +173,28 @@ body{overflow-x:hidden!important;overflow-y:auto!important;min-height:0!importan
 .hg-arrow-left{left:clamp(16px,4vw,76px)}
 .hg-arrow-right{right:clamp(16px,4vw,76px)}
 @media (min-width:1100px){.holy-grails-section{padding-bottom:12px}.hg-carousel-wrap{margin-top:-12px}}
+@media (max-width:1099px){
+  .holy-grails-section{--hg-text:96px;--hg-gap:22px}
+  .hg-card-body{top:calc(var(--hg-h) + var(--hg-gap));width:min(620px,100vw - 40px);margin-left:calc(min(620px,100vw - 40px)/-2);display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center}
+  .hg-card-body>span,.hg-card-body>.hg-card-line,.hg-card-body>.hg-card-store-badge{position:static;width:auto}
+  .hg-card-club,.hg-card-line{text-align:left}
+  .hg-card-club{font-size:clamp(34px,5vw,46px);align-self:end}
+  .hg-card-price{font-size:28px;justify-self:end;align-self:end}
+  .hg-card-line{grid-row:2;font-size:16px}
+  .hg-card-body>.hg-card-store-badge{grid-row:2;justify-self:end}
+}
 @media (max-width:700px){
-  .holy-grails-section{--hg-h:min(71vw,56vh);--hg-text:168px;--hg-gap:20px;--hg-x1:max(calc(var(--hg-h)*1.13 - 4vw),62vw);--hg-x2:130vw;padding:40px 0 34px}
+  .holy-grails-section{--hg-h:min(71vw,56vh);--hg-x1:max(calc(var(--hg-h)*1.13 - 4vw),62vw);--hg-x2:130vw;padding:40px 0 34px}
   .hg-title{font-size:clamp(50px,15vw,64px)}
   .hg-carousel-wrap{margin-top:24px}
   .hg-card[data-pos="0"] .hg-card-img{translate:-4vw 0}
   .hg-card[data-pos="-1"] .hg-card-img{translate:-100vw 0}
-  .hg-card-club{font-size:34px}
   .hg-arrow{display:none}
   .hg-zone-prev{display:none}
   .hg-zone{width:13vw}
 }
 @media (prefers-reduced-motion:reduce){
+  .hg-stage .hg-card-body>span{animation:none!important}
   .hg-stage .hg-card-img,.hg-stage .hg-card-body,.hg-stage .hg-card.hg-center .hg-card-body{transition:opacity .2s linear}
   .hg-stage.hg-fading .hg-card-img,.hg-stage.hg-fading .hg-card .hg-card-body{opacity:0}
   .hg-lift,.hg-arrow{transition:none}

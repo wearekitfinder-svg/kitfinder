@@ -4,7 +4,8 @@
 Una camiseta sin medida usa la medida por defecto (se ve bien, solo algo menos ajustada).
 
 Uso, despues de anadir camisetas al pool:  python scripts/hg_fit.py   (necesita Pillow)
-Cada medida es [alto de la foto, desplazamiento x, desplazamiento y], en altos de camiseta.
+Cada medida es [alto de la foto, desplazamiento x, desplazamiento y, hasta donde llega la tela a la izquierda y a la
+derecha en la zona del texto], en altos de camiseta. Las que ya tienen medida no se tocan.
 """
 import io
 import json
@@ -43,7 +44,12 @@ def fit(im):
     if y1 - y0 < .35:
         return None
     k = min(1 / (y1 - y0), MAX_W / (x1 - x0))
-    return [round(k, 2), round((w / h / 2 - (x0 + x1) / 2) * k, 3), round((.5 - (y0 + y1) / 2) * k, 3)]
+    dx, dy = (w / h / 2 - (x0 + x1) / 2) * k, (.5 - (y0 + y1) / 2) * k
+    band = [y for y in range(h) if .6 < (y / h - .5) * k + dy + .5 < .9]
+    xs = [(x / h - w / h / 2) * k + dx for x in range(w) if sum(px[x, y] for y in band) > 2]
+    side = lambda v: round(min(.6, max(.28, v)), 2)
+    left, right = (side(-xs[0]), side(xs[-1])) if xs else (.42, .42)
+    return [round(k, 2), round(dx, 3), round(dy, 3), left, right]
 
 
 def main():
@@ -54,6 +60,9 @@ def main():
     old, new = json.loads(m.group(2)), {}
     for items in pool.values():
         for it in items:
+            if it['hg_id'] in old:
+                new[it['hg_id']] = old[it['hg_id']]
+                continue
             try:
                 f = fit(load(it['img']))
                 time.sleep(.3)

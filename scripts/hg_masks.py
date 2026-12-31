@@ -1,36 +1,20 @@
 #!/usr/bin/env python3
-"""Holy Grails 3D: de cada foto saca el relieve de la tela (pliegues y arrugas) y el recorte de la camiseta.
-Escribe images/hg3d/<hg_id>.webp: mosaico 2x2 en gris [normal x | normal y ; recorte | volumen], que usa el dibujo 3D.
-Las fotos de tiendas que no dejan leerlas desde otra web se guardan en images/hg3d/t_<hg_id>.webp.
-Uso: python scripts/hg_relief.py [carpeta_con_fotos_ya_bajadas]   (Pillow, numpy, scipy, rembg)"""
+"""Holy Grails 3D: recorta cada camiseta de _HG_POOL y guarda images/hg3d/<hg_id>.webp (recorte en gris) para hg-3d.js.
+No toca ni suaviza la foto. Las tiendas que no dejan leer su foto desde otra web llevan copia en images/hg3d/t_<hg_id>.webp.
+Las que ya tienen recorte no se repiten. Uso: python scripts/hg_masks.py [carpeta_cache]   (Pillow, numpy, scipy, rembg)"""
 import io, json, os, re, sys, urllib.request
 import numpy as np
 from PIL import Image, ImageOps
 from scipy import ndimage as nd
-from scipy.fft import dctn, idctn
 from rembg import new_session, remove
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT = os.path.join(ROOT, 'images', 'hg3d')
-N = 480
 # recorte malo a ojo: se quedan con la foto normal, sin 3D
 SIN_3D = ('ss3',)
 # fotos con sombra marcada: el recorte sale mejor directo de la foto
 DIRECTO = ('2', 'ftf6', 'rs1', '10', 'rs5', 'rs4', 'rs6', 'rs7', 'rs9', 'var1', 'var6', 'ttj1', 'ttj2', 'ttj3', 'ttj4', 'ttj5', 'ttj6', 'fas1')
 NO_CORS = ('magliecalciovintage.it', 'footballandvintageamsterdam.com', 'footballlegendskits.com')
-
-
-def poisson(gx, gy):
-    h, w = gx.shape
-    div = np.zeros((h, w))
-    div[:, :-1] += gx[:, :-1]; div[:, 1:] -= gx[:, :-1]
-    div[:-1] += gy[:-1]; div[1:] -= gy[:-1]
-    d = dctn(div, norm='ortho')
-    den = 2 * np.cos(np.pi * np.arange(w) / w)[None] + 2 * np.cos(np.pi * np.arange(h) / h)[:, None] - 4
-    den[0, 0] = 1
-    d /= den
-    d[0, 0] = 0
-    return idctn(d, norm='ortho')
 
 
 def cutout(flat, sess):
@@ -72,67 +56,37 @@ def cutout_direct(flat, sess):
     return Image.fromarray((m * 255).astype('uint8'))
 
 
-def relief(flat, mask):
-    a = np.asarray(mask.resize((N, N), Image.LANCZOS)) / 255.
-    rgb = np.asarray(flat.resize((N, N), Image.LANCZOS)) / 255.
-    m = a > .5
-    # sombreado sin estampado: los cambios bruscos de brillo o de color son dibujo, los suaves son pliegues
-    L = nd.gaussian_filter(np.log(rgb.mean(2) + .16), 1.5)
-    ch = rgb / (rgb.sum(2, keepdims=True) + .3)
-    gx = np.zeros_like(L); gy = np.zeros_like(L)
-    gx[:, :-1] = np.diff(L, axis=1); gy[:-1] = np.diff(L, axis=0)
-    chg = sum(nd.gaussian_gradient_magnitude(ch[..., i], 1.6) for i in range(3))
-    keep = np.exp(-(np.hypot(gx, gy) / .034) ** 4) * np.exp(-(chg / .008) ** 2)
-    keep = nd.gaussian_filter(nd.minimum_filter(keep, 5), 1.2) * nd.binary_erosion(m, iterations=5)
-    S = poisson(gx * keep, gy * keep)
-    big = nd.gaussian_filter(m.astype(float), 24) + 1e-3
-    S = nd.gaussian_filter(S, 1.7) - nd.gaussian_filter(S * m, 24) / big
-    # se quita el grano: solo cuenta el relieve que supera el ruido de alrededor
-    fine = S - nd.gaussian_filter(S, 3.2)
-    S = S - fine * .6
-    S = np.tanh(S / .16) * m
-    d = nd.distance_transform_edt(m)
-    vol = nd.gaussian_filter((1 - np.exp(-d / (N * .05))) * m, 5)
-    hgt = S * 21 + vol * 13
-    nx = -nd.gaussian_filter(hgt, 1., order=(0, 1)); ny = -nd.gaussian_filter(hgt, 1., order=(1, 0))
-    enc = lambda v: np.clip(127.5 + np.tanh(v / 1.6) * 127, 0, 255)
-    vol2 = nd.gaussian_filter(m.astype(float), 14)
-    at = np.vstack([np.hstack([enc(nx), enc(ny)]), np.hstack([a * 255, np.clip(vol2 * vol * 255, 0, 255)])])
-    return Image.fromarray(at.astype('uint8'))
-
-
 def main():
     cache = sys.argv[1] if len(sys.argv) > 1 else None
     html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
     pool = json.loads(re.search(r'_HG_POOL\s*=\s*(\{.*?\});', html, re.S).group(1))
     os.makedirs(OUT, exist_ok=True)
-    sess = new_session('isnet-general-use'); ok = []
+    sess, n = None, 0
     for k, it in enumerate(x for v in pool.values() for x in v):
-        u = it['img']; u = 'https:' + u if u.startswith('//') else u
-        if it['hg_id'] in SIN_3D: continue
+        dst = os.path.join(OUT, it['hg_id'] + '.webp')
+        if it['hg_id'] in SIN_3D or os.path.exists(dst):
+            continue
+        u = 'https:' + it['img'] if it['img'].startswith('//') else it['img']
         try:
             c = cache and os.path.join(cache, str(k))
             if not u.startswith('http'): im = Image.open(os.path.join(ROOT, u))
-            elif c and os.path.exists(c) and os.path.getsize(c): im = Image.open(c)
-            else:
-                b = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read()
-                if c: open(c, 'wb').write(b)
-                im = Image.open(io.BytesIO(b))
+            elif c and os.path.exists(c): im = Image.open(c)
+            else: im = Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read()))
             im = ImageOps.exif_transpose(im).convert('RGBA')
             flat = Image.new('RGB', im.size, (255, 255, 255)); flat.paste(im, (0, 0), im)
             mc = cache and os.path.join(cache, 'm_%d.png' % k)
             if mc and os.path.exists(mc): mask = Image.open(mc)
             else:
+                sess = sess or new_session('isnet-general-use')
                 mask = (cutout_direct if it['hg_id'] in DIRECTO else cutout)(flat, sess)
-                if mc: mask.save(mc)
-            at = relief(flat, mask)
         except Exception as e:
-            print('sin relieve', it['hg_id'], str(e)[:70]); continue
-        at.save(os.path.join(OUT, it['hg_id'] + '.webp'), quality=82, method=6)
+            print('sin recorte', it['hg_id'], str(e)[:70]); continue
+        mask.convert('L').save(dst, quality=80, method=6)
         if any(h in u for h in NO_CORS):
-            flat.thumbnail((1100, 1100), Image.LANCZOS); flat.save(os.path.join(OUT, 't_' + it['hg_id'] + '.webp'), quality=84, method=6)
-        ok.append(it['hg_id'])
-    print(len(ok), 'con relieve')
+            flat.thumbnail((1600, 1600), Image.LANCZOS)
+            flat.save(os.path.join(OUT, 't_' + it['hg_id'] + '.webp'), quality=90, method=6)
+        n += 1
+    print(n, 'recortes nuevos')
 
 
 if __name__ == '__main__':
