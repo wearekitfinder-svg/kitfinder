@@ -142,7 +142,7 @@ body{overflow-x:hidden!important;overflow-y:auto!important;min-height:0!importan
 .hg-lift::before{content:"";position:absolute;left:20%;right:20%;bottom:-4%;height:7%;background:radial-gradient(closest-side,rgba(40,32,16,.34),rgba(40,32,16,0));opacity:0;transition:opacity .35s}
 .hg-card-img img{position:absolute;left:50%;top:50%;height:calc(var(--k,1.25)*100%);width:auto;max-width:none;transform:translate(calc(-50% + var(--ox,0)*var(--hg-h)),calc(-50% + var(--oy,0)*var(--hg-h)));filter:brightness(1.03) contrast(1.04)}
 /* Texto a los lados de la camiseta: equipo a la izquierda, precio y tienda a la derecha (--tl y --tr: hasta donde llega la tela) */
-.hg-card-body{position:absolute;top:calc(var(--hg-h)*.64);left:50%;width:0;opacity:0;visibility:hidden;z-index:3}
+.hg-card-body{position:absolute;top:calc(var(--hg-h)*var(--ty,.64));left:50%;width:0;opacity:0;visibility:hidden;z-index:3}
 .hg-card-body>span{position:absolute;width:calc(var(--hg-h)*.4)}
 .hg-card-club,.hg-card-line{right:calc(var(--hg-h)*(var(--tl,.4) + .045));text-align:right}
 .hg-card-price,.hg-card-body>.hg-card-store-badge{left:calc(var(--hg-h)*(var(--tr,.4) + .045))}
