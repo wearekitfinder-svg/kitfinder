@@ -195,7 +195,8 @@ body{overflow-x:hidden!important;overflow-y:auto!important;min-height:0!importan
   /* Sin contorno de tarjeta en movil: el fondo de la foto se funde con el crema
      blanqueando los blancos y desvaneciendo los bordes de la imagen */
   .hg-card-img{background:#f6f1e7;mix-blend-mode:normal}
-  .hg-lift{background:#f6f1e7}
+  .hg-lift{background:#f6f1e7;overflow:hidden}
+  .hg-card-img{overflow:hidden}
   .hg-card-img img{mix-blend-mode:multiply;filter:brightness(1.06) contrast(1.05)}
 }
 @media (prefers-reduced-motion:reduce){
